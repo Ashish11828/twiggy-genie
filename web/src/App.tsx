@@ -1,0 +1,227 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { CloudSun, LogOut, Store, Terminal, Users } from 'lucide-react';
+import {
+  api,
+  getStoredToken,
+  setStoredToken,
+  type CartSummary,
+  type OrderRecord,
+  type SuggestionsPayload,
+  type User,
+} from './api/client';
+import { AuthModal } from './components/AuthModal';
+import { CartPanel } from './components/CartPanel';
+import { ChatPanel } from './components/ChatPanel';
+import {
+  GroupOrderModal,
+  McpSetupModal,
+  PublicGroupOrderPage,
+  RestaurantDrawer,
+} from './components/Modals';
+
+export const App: React.FC = () => {
+  // Check if user opened a shared Group Order link (/group/GRP-XXXXXX)
+  const groupMatch = window.location.pathname.match(/^\/group\/([A-Za-z0-9-]+)$/);
+  if (groupMatch) {
+    return <PublicGroupOrderPage code={groupMatch[1]} />;
+  }
+
+  const [user, setUser] = useState<User | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [cart, setCart] = useState<CartSummary | null>(null);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [suggestions, setSuggestions] = useState<SuggestionsPayload | null>(null);
+
+  const [showProfile, setShowProfile] = useState(false);
+  const [showRestaurants, setShowRestaurants] = useState(false);
+  const [showMcp, setShowMcp] = useState(false);
+  const [showGroup, setShowGroup] = useState(false);
+
+  const loadUserData = async () => {
+    const [cartRes, ordRes, sugRes] = await Promise.all([
+      api.getCart(),
+      api.getOrders(),
+      api.getSuggestions(),
+    ]);
+    setCart(cartRes.cart);
+    setOrders(ordRes.orders);
+    setSuggestions(sugRes);
+  };
+
+  useEffect(() => {
+    const token = getStoredToken();
+    if (!token) {
+      setAuthChecked(true);
+      return;
+    }
+    api
+      .me()
+      .then((res) => {
+        setUser(res.user);
+        return loadUserData();
+      })
+      .catch(() => {
+        setStoredToken(null);
+      })
+      .finally(() => setAuthChecked(true));
+  }, []);
+
+  // G3: Subscribe to real-time SSE order status pushes whenever signed in
+  useEffect(() => {
+    if (!user) return;
+    const token = getStoredToken();
+    if (!token) return;
+
+    const es = new EventSource(`/api/orders/stream?token=${encodeURIComponent(token)}`);
+    es.addEventListener('snapshot', (ev) => {
+      try {
+        const data = JSON.parse((ev as MessageEvent).data) as { orders: OrderRecord[] };
+        if (Array.isArray(data.orders)) setOrders(data.orders);
+      } catch {
+        // ignore
+      }
+    });
+    es.addEventListener('order_update', (ev) => {
+      try {
+        const updated = JSON.parse((ev as MessageEvent).data) as OrderRecord;
+        setOrders((prev) => {
+          const exists = prev.some((o) => o.id === updated.id);
+          return exists
+            ? prev.map((o) => (o.id === updated.id ? updated : o))
+            : [updated, ...prev];
+        });
+      } catch {
+        // ignore
+      }
+    });
+
+    return () => es.close();
+  }, [user?.id]);
+
+  const ordersById = useMemo(() => {
+    const map: Record<string, OrderRecord> = {};
+    for (const o of orders) map[o.id] = o;
+    return map;
+  }, [orders]);
+
+  const handleOrderUpsert = (ord: OrderRecord) => {
+    setOrders((prev) => {
+      const exists = prev.some((o) => o.id === ord.id);
+      return exists ? prev.map((o) => (o.id === ord.id ? ord : o)) : [ord, ...prev];
+    });
+  };
+
+  const handleLogout = () => {
+    setStoredToken(null);
+    setUser(null);
+    setCart(null);
+    setOrders([]);
+    setSuggestions(null);
+  };
+
+  if (!authChecked) {
+    return (
+      <div style={{ display: 'grid', placeItems: 'center', height: '100vh', color: 'var(--ink-muted)' }}>
+        Loading Twiggy Genie…
+      </div>
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand-group">
+          <div className="brand-mark">T</div>
+          <div>
+            <h1 className="brand-title">Twiggy Genie</h1>
+            <div className="brand-sub">AI Food Ordering · Remote MCP Commerce</div>
+          </div>
+        </div>
+
+        {user && (
+          <div className="topbar-actions">
+            {suggestions && (
+              <span className="context-chip" title={suggestions.weather.vibe}>
+                <CloudSun size={14} style={{ color: 'var(--accent)' }} />
+                {suggestions.city} · {suggestions.weather.temp_c}°C · {suggestions.time_slot}
+              </span>
+            )}
+            <button className="btn btn-sm" onClick={() => setShowRestaurants(true)}>
+              <Store size={14} /> Menus
+            </button>
+            <button className="btn btn-sm" onClick={() => setShowGroup(true)}>
+              <Users size={14} /> Group Order
+            </button>
+            <button className="btn btn-sm" onClick={() => setShowMcp(true)}>
+              <Terminal size={14} /> MCP
+            </button>
+            <button className="btn btn-sm" onClick={handleLogout} title="Sign out">
+              <LogOut size={14} />
+            </button>
+          </div>
+        )}
+      </header>
+
+      {!user ? (
+        <AuthModal
+          mode="auth"
+          user={null}
+          onSuccess={(loggedInUser) => {
+            setUser(loggedInUser);
+            void loadUserData();
+          }}
+        />
+      ) : (
+        <main className="workspace">
+          <ChatPanel
+            user={user}
+            suggestions={suggestions}
+            ordersById={ordersById}
+            onCartUpdate={setCart}
+            onOrderPlaced={handleOrderUpsert}
+            onOrderUpdated={handleOrderUpsert}
+            onOpenProfile={() => setShowProfile(true)}
+          />
+          <CartPanel
+            cart={cart}
+            orders={orders}
+            onCartChange={setCart}
+            onOrderPlaced={handleOrderUpsert}
+            onOrderUpdated={handleOrderUpsert}
+          />
+        </main>
+      )}
+
+      {user && showProfile && (
+        <AuthModal
+          mode="profile"
+          user={user}
+          onSuccess={(updated) => {
+            setUser(updated);
+            setShowProfile(false);
+            void loadUserData();
+          }}
+          onClose={() => setShowProfile(false)}
+        />
+      )}
+
+      {user && showRestaurants && (
+        <RestaurantDrawer
+          user={user}
+          onCartUpdate={setCart}
+          onClose={() => setShowRestaurants(false)}
+        />
+      )}
+
+      {user && showGroup && (
+        <GroupOrderModal
+          user={user}
+          onCartUpdate={setCart}
+          onClose={() => setShowGroup(false)}
+        />
+      )}
+
+      {user && showMcp && <McpSetupModal onClose={() => setShowMcp(false)} />}
+    </div>
+  );
+};
