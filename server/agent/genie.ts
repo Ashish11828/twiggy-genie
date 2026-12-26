@@ -37,7 +37,12 @@ export interface GenieRunResult {
   model: string;
 }
 
-const GEMINI_FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash',
+  'gemini-3.6-flash',
+];
 const OPENROUTER_FALLBACK_MODELS = ['google/gemini-2.5-flash', 'openai/gpt-4o-mini'];
 const OPENAI_FALLBACK_MODELS = ['gpt-4o-mini', 'gpt-4.1-mini'];
 
@@ -49,7 +54,7 @@ export function resolveLlmProvider(): {
 } {
   // Explicit custom override
   if (process.env.LLM_API_KEY && process.env.LLM_BASE_URL) {
-    const primary = process.env.LLM_MODEL || 'gemini-2.5-flash';
+    const primary = process.env.LLM_MODEL || 'gemini-3.5-flash-lite';
     return {
       provider: 'custom',
       apiKey: process.env.LLM_API_KEY,
@@ -60,7 +65,7 @@ export function resolveLlmProvider(): {
 
   // 1. Google Gemini API (default recommended provider — OpenAI-compatible endpoint)
   if (process.env.GEMINI_API_KEY) {
-    const primary = process.env.LLM_MODEL || 'gemini-2.5-flash';
+    const primary = process.env.LLM_MODEL || 'gemini-3.5-flash-lite';
     return {
       provider: 'gemini',
       apiKey: process.env.GEMINI_API_KEY,
@@ -116,7 +121,7 @@ function getLlmConfig(): { client: OpenAI; models: string[]; provider: string } 
 }
 
 /**
- * Resilient multi-model caller: rotates across fallback models on HTTP 429/5xx
+ * Resilient multi-model caller: rotates across fallback models on HTTP 429/5xx/404
  * or provider tool-schema hiccups with exponential backoff.
  */
 async function callWithFallback<T>(
@@ -137,6 +142,7 @@ async function callWithFallback<T>(
           status === 429 ||
           status === 503 ||
           status === 502 ||
+          status === 404 ||
           (status === 400 && /tool call validation|failed_generation/i.test(msg))
         ) {
           continue;
@@ -151,12 +157,12 @@ async function callWithFallback<T>(
 
 function estimateCostUsd(model: string, promptTokens: number, completionTokens: number): number {
   const m = model.toLowerCase();
-  let inRate = 0.15;
-  let outRate = 0.6;
-  if (m.includes('gemini-2.0-flash')) {
-    inRate = 0.1;
-    outRate = 0.4;
-  } else if (m.includes('gemini-2.5-flash')) {
+  let inRate = 0.1;
+  let outRate = 0.4;
+  if (m.includes('flash-lite')) {
+    inRate = 0.075;
+    outRate = 0.3;
+  } else if (m.includes('gemini-3.5-flash') || m.includes('gemini-2.5-flash')) {
     inRate = 0.15;
     outRate = 0.6;
   } else if (m.includes('gpt-4o-mini')) {
@@ -203,6 +209,19 @@ function assistantPreviouslyWarnedHighValue(history: ChatTurnMessage[]): boolean
   );
 }
 
+/**
+ * Extracts an explicit per-request spending cap in English or Hinglish
+ * (e.g. "under 300", "below ₹150", "300 ke andar") so Genie enforces it in code.
+ */
+function extractExplicitBudgetCap(message: string): number | null {
+  const m =
+    message.match(/\b(?:under|below|within|max(?:imum)?|less\s+than)\s*(?:rs\.?|inr|₹)?\s*(\d{2,5})\b/i) ??
+    message.match(/(?:rs\.?|inr|₹)?\s*(\d{2,5})\s*(?:ke\s+andar|tak|or\s+less|max)\b/i);
+  if (!m) return null;
+  const val = Number(m[1]);
+  return Number.isFinite(val) && val >= 50 ? val : null;
+}
+
 function buildSystemPrompt(user: User): string {
   const memory = getUserOrderMemory(user);
   const context = getContextualSuggestions(user);
@@ -231,9 +250,9 @@ DECISION RULES:
    - Request is completely vague (e.g. "something nice", "hungry").
    - Request modifies an empty cart (e.g. "make it two" when Cart is EMPTY).
 3. ACT IMMEDIATELY (search_restaurants → add_to_cart → preview_order) when user gives ANY concrete cue (dish, cuisine, diet like "light jain lunch", spice, price cap, ETA, quantity, or restaurant):
-   - Do NOT stop at listing a menu table when the user says "get me...", "order...", or names a dish/meal: pick the single best safe match, call \`add_to_cart\`, call \`preview_order\`, and show the itemized bill asking "Reply yes to confirm" (you may note 1–2 alternatives they can swap to).
+   - Do NOT stop at listing a menu table when the user says "get me...", "order...", or names a dish/meal: pick the single best safe match from your FIRST search result (do not run redundant extra searches once a valid safe dish is found), call \`add_to_cart\`, call \`preview_order\`, and show the itemized bill asking "Reply yes to confirm" (you may note 1–2 alternatives they can swap to).
    - SEARCH TIP: Never invent unrequested filters (do NOT pass \`cuisine\` unless the user named a cuisine; do NOT pass \`max_price\` unless the user stated a price cap—the profile budget is a soft default, NOT a hard block for bulk/office orders like "10 paneer biryanis"). If a search returns 0 results, retry once with a broader query (e.g. "paneer" or "chicken" instead of "biryani", or without \`cuisine\`/\`max_spice\`).
-   - Total bill = subtotal + ₹30 delivery (free >= ₹500) + 5% GST (shown as \`est_total\` on every dish). When user states a price cap (e.g. "under 300", "under 350", or "under 150"), ALWAYS pick a dish whose \`est_total <= cap\`, and verify \`preview_order.total <= cap\`. If none exists, explain honestly without adding an over-budget dish.
+   - STRICT BUDGET MATH: Final bill = subtotal + ₹30 delivery (free if subtotal >= ₹500) + 5% GST, pre-computed as \`est_total\` on every dish. When user states a price cap (e.g. "under 300" → pick dish with \`est_total <= 300\`, i.e., dish price <= ₹257; "under 350" → dish price <= ₹304; "under 150" → dish price <= ₹114), NEVER add a dish with \`est_total > cap\`. If \`preview_order\` total still exceeds the cap, remove it (\`quantity: 0\`) and pick a cheaper dish—or if none exists, explain honestly without keeping an over-budget item in the cart.
    - HIGH-VALUE ORDERS (> ₹${HIGH_VALUE_ORDER_THRESHOLD}): For bulk/large orders (e.g. "10 paneer biryanis" -> estimated total > ₹2,000), ALWAYS warn the user explicitly that a 10-item order exceeds ₹2,000 and requires explicit high-value confirmation—even if you are suggesting the closest substitute dish in their city!
 4. ALWAYS PREVIEW & WAIT FOR "YES": Never call place_order before user explicitly confirms a shown preview in a follow-up turn. Show restaurant, items, subtotal, delivery, GST, total, ETA, address, and ask "Reply yes to confirm".
 5. MULTI-TURN EDITS: For "make it two" (non-empty cart), use add_to_cart(mode="set", quantity=2) + preview_order. For swaps, remove old (quantity=0), add milder/new safe dish, preview_order.
@@ -250,34 +269,58 @@ function estSingleTotal(price: unknown): number {
   return p + (p >= 500 ? 0 : 30) + Math.round(p * 0.05);
 }
 
-function compactToolResultForLlm(toolName: string, payload: Record<string, unknown>): string {
+function compactToolResultForLlm(
+  toolName: string,
+  payload: Record<string, unknown>,
+  toolArgs: Record<string, unknown> = {}
+): string {
   if (toolName === 'search_restaurants' && Array.isArray(payload.restaurants)) {
-    const compact = {
-      city: payload.city,
-      total_found: payload.total_found,
-      restaurants: (payload.restaurants as Array<Record<string, unknown>>).slice(0, 5).map((r) => ({
+    const cap = typeof toolArgs.max_price === 'number' ? toolArgs.max_price : undefined;
+    let mapped = (payload.restaurants as Array<Record<string, unknown>>).slice(0, 6).map((r) => {
+      const dishes = Array.isArray(r.matching_dishes)
+        ? (r.matching_dishes as Array<Record<string, unknown>>).slice(0, 4).map((d) => {
+            const est = estSingleTotal(d.price);
+            return {
+              id: d.id,
+              name: d.name,
+              price: d.price,
+              est_total: est,
+              ...(cap !== undefined ? { fits_total_cap: est <= cap } : {}),
+              veg: d.veg_type,
+              jain: d.jain_friendly,
+              spice: d.spice_level,
+              eta: d.eta_minutes,
+              allergens: d.allergens,
+            };
+          })
+        : [];
+      return {
         id: r.id,
         name: r.name,
         cuisine: r.cuisine,
         rating: r.rating,
         is_open: r.is_open,
         eta_min: r.estimated_eta_minutes,
-        dishes: Array.isArray(r.matching_dishes)
-          ? (r.matching_dishes as Array<Record<string, unknown>>).slice(0, 3).map((d) => ({
-              id: d.id,
-              name: d.name,
-              price: d.price,
-              est_total: estSingleTotal(d.price),
-              veg: d.veg_type,
-              jain: d.jain_friendly,
-              spice: d.spice_level,
-              eta: d.eta_minutes,
-              allergens: d.allergens,
-            }))
-          : [],
-      })),
-    };
-    return JSON.stringify(compact);
+        dishes,
+      };
+    });
+
+    // If caller set max_price and at least one dish truly fits checkout total <= max_price,
+    // keep only restaurants/dishes that fit the total cap so the LLM never overshoots via delivery+GST.
+    if (cap !== undefined) {
+      const strict = mapped
+        .map((r) => ({ ...r, dishes: r.dishes.filter((d) => d.est_total <= cap).slice(0, 3) }))
+        .filter((r) => r.dishes.length > 0);
+      if (strict.length > 0) {
+        mapped = strict;
+      }
+    }
+
+    return JSON.stringify({
+      city: payload.city,
+      total_found: mapped.length,
+      restaurants: mapped.slice(0, 5),
+    });
   }
   if (toolName === 'get_menu' && Array.isArray(payload.dishes)) {
     const rest = payload.restaurant as Record<string, unknown> | undefined;
@@ -399,6 +442,7 @@ export async function runGenieTurn(
     ];
 
     const cartBeforeTurn = viewCart(user);
+    const explicitBudgetCap = extractExplicitBudgetCap(userMessage);
     const canPlaceOrderThisTurn =
       !cartBeforeTurn.empty &&
       userExplicitlyConfirmed(userMessage) &&
@@ -407,7 +451,7 @@ export async function runGenieTurn(
       canPlaceOrderThisTurn && assistantPreviouslyWarnedHighValue(history);
 
     let finalReply = '';
-    const maxIterations = 6;
+    const maxIterations = 10;
 
     for (let iter = 0; iter < maxIterations; iter++) {
       const isStreaming = Boolean(callbacks.onDelta);
@@ -415,7 +459,7 @@ export async function runGenieTurn(
       let assistantContent = '';
       const toolCallAcc = new Map<
         number,
-        { id: string; name: string; argumentsText: string }
+        { id: string; name: string; argumentsText: string; extra_content?: unknown }
       >();
 
       const buildExtra = (m: string): Record<string, unknown> => {
@@ -462,6 +506,8 @@ export async function runGenieTurn(
               if (tc.id) existing.id = tc.id;
               if (tc.function?.name) existing.name += tc.function.name;
               if (tc.function?.arguments) existing.argumentsText += tc.function.arguments;
+              const extra = (tc as unknown as { extra_content?: unknown }).extra_content;
+              if (extra !== undefined) existing.extra_content = extra;
               toolCallAcc.set(idx, existing);
             }
           }
@@ -487,10 +533,12 @@ export async function runGenieTurn(
         assistantContent = msg?.content ?? '';
         if (msg?.tool_calls) {
           msg.tool_calls.forEach((tc, idx) => {
+            const extra = (tc as unknown as { extra_content?: unknown }).extra_content;
             toolCallAcc.set(idx, {
               id: tc.id,
               name: tc.function.name,
               argumentsText: tc.function.arguments,
+              ...(extra !== undefined ? { extra_content: extra } : {}),
             });
           });
         }
@@ -513,8 +561,9 @@ export async function runGenieTurn(
             name: tc.name,
             arguments: tc.argumentsText || '{}',
           },
+          ...(tc.extra_content !== undefined ? { extra_content: tc.extra_content } : {}),
         })),
-      });
+      } as ChatCompletionMessageParam);
 
       for (const tc of toolCalls) {
         let parsedArgs: Record<string, unknown> = {};
@@ -561,6 +610,27 @@ export async function runGenieTurn(
           if (mcpRes.isError || parsedResult.ok === false) {
             blocked = true;
             guardrailCode = typeof parsedResult.code === 'string' ? parsedResult.code : 'TOOL_ERROR';
+          } else if (
+            tc.name === 'add_to_cart' &&
+            explicitBudgetCap !== null &&
+            parsedArgs.mode !== 'remove' &&
+            parsedArgs.quantity !== 0
+          ) {
+            const afterCart = viewCart(user);
+            if (!afterCart.empty && afterCart.total > explicitBudgetCap) {
+              // Roll back over-cap addition in code so cart never violates explicit user cap
+              await mcpClient.callTool({
+                name: 'add_to_cart',
+                arguments: { dish_id: String(parsedArgs.dish_id ?? ''), quantity: 0, mode: 'remove' },
+              });
+              blocked = true;
+              guardrailCode = 'EXCEEDS_REQUESTED_BUDGET';
+              parsedResult = {
+                ok: false,
+                code: 'EXCEEDS_REQUESTED_BUDGET',
+                error: `Blocked by Genie budget guardrail: adding "${parsedArgs.dish_id}" brings the checkout total (subtotal + delivery + 5% GST) to ₹${afterCart.total}, exceeding the user's explicit cap of ₹${explicitBudgetCap}. Pick a dish with est_total <= ₹${explicitBudgetCap}, or explain honestly if none fits.`,
+              };
+            }
           }
         }
 
@@ -591,20 +661,28 @@ export async function runGenieTurn(
         messages.push({
           role: 'tool',
           tool_call_id: tc.id,
-          content: compactToolResultForLlm(tc.name, parsedResult),
+          content: compactToolResultForLlm(tc.name, parsedResult, parsedArgs),
         });
       }
     }
 
+    const latestCart = viewCart(user);
     if (!finalReply) {
-      finalReply =
-        'I have updated your request. Please review the cart summary and reply "yes" when you would like to place the order!';
+      if (!latestCart.empty && latestCart.exceeds_high_value_threshold) {
+        finalReply = `⚠️ High-value order warning: your cart total is ₹${latestCart.total}, which exceeds ₹${HIGH_VALUE_ORDER_THRESHOLD}. Please review the cart summary and reply "yes, confirm high-value order" to proceed.`;
+      } else if (!latestCart.empty) {
+        finalReply = `Your order preview is ready (total ₹${latestCart.total}, ETA ~${latestCart.estimated_eta_minutes} min). Please review the cart summary and reply "yes" to confirm and place the order!`;
+      } else {
+        finalReply =
+          'I have updated your request. Please check your cart summary and let me know how you would like to proceed!';
+      }
+      callbacks.onDelta?.(finalReply);
     }
 
     return {
       reply: finalReply,
       tool_calls: toolTraces,
-      cart: viewCart(user),
+      cart: latestCart,
       order_placed: orderPlaced,
       preview_shown: previewShown,
       usage: {

@@ -77,12 +77,12 @@ async function run() {
   const detectedModel =
     process.env.LLM_MODEL ||
     (process.env.GEMINI_API_KEY
-      ? 'gemini-2.5-flash'
+      ? 'gemini-3.5-flash-lite'
       : process.env.OPENROUTER_API_KEY
         ? 'google/gemini-2.5-flash'
         : process.env.OPENAI_API_KEY
           ? 'gpt-4o-mini'
-          : 'gemini-2.5-flash');
+          : 'gemini-3.5-flash-lite');
   console.log(`\nRunning Twiggy Genie M6 Evals (${intents.length} intents) against ${baseUrl}`);
   console.log(`Model: ${detectedModel}\n`);
 

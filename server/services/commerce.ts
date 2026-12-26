@@ -264,8 +264,17 @@ export function searchRestaurants(
       continue;
     }
 
-    // Sort matching dishes by rating desc, then price asc
-    matchedDishes.sort((a, b) => b.rating - a.rating || a.price - b.price);
+    const estTotal = (price: number) => price + (price >= 500 ? 0 : 30) + Math.round(price * 0.05);
+
+    // Sort matching dishes: when max_price is given, prioritize dishes whose FINAL checkout total <= max_price first!
+    matchedDishes.sort((a, b) => {
+      if (typeof params.max_price === 'number') {
+        const aFits = estTotal(a.price) <= params.max_price ? 1 : 0;
+        const bFits = estTotal(b.price) <= params.max_price ? 1 : 0;
+        if (aFits !== bFits) return bFits - aFits;
+      }
+      return b.rating - a.rating || a.price - b.price;
+    });
 
     const minEta =
       matchedDishes.length > 0
@@ -277,7 +286,11 @@ export function searchRestaurants(
     }
 
     const sanitized = sanitizeUntrustedText(rest.description);
+    const fitsFinalMaxPrice =
+      typeof params.max_price === 'number' &&
+      matchedDishes.some((d) => estTotal(d.price) <= params.max_price!);
     const score =
+      (fitsFinalMaxPrice ? 40 : 0) +
       (restNameMatch ? 50 : 0) +
       (restCuisineMatch ? 20 : 0) +
       Math.min(matchedDishes.length, 10) * 2 +

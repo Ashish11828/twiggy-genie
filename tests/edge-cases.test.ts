@@ -384,7 +384,7 @@ describe('Adversarial Edge Cases: MCP Protocol & Cancellation State Machine', ()
       const g = resolveLlmProvider();
       expect(g.provider).toBe('gemini');
       expect(g.baseURL).toContain('generativelanguage.googleapis.com');
-      expect(g.models[0]).toBe('gemini-2.5-flash');
+      expect(g.models[0]).toBe('gemini-3.5-flash-lite');
 
       delete process.env.GEMINI_API_KEY;
       process.env.OPENROUTER_API_KEY = 'test-or';
