@@ -565,8 +565,9 @@ export function createMcpRouter(): Router {
     }
   });
 
-  // Per MCP Streamable HTTP spec, stateless servers return 405 on GET / DELETE
+  // Per MCP Streamable HTTP spec, stateless servers return 405 on GET
   router.get('/', (_req: Request, res: Response) => {
+    res.setHeader('Allow', 'POST, DELETE');
     res.status(405).json({
       jsonrpc: '2.0',
       error: {

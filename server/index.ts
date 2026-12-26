@@ -19,6 +19,7 @@ export function createApp(dbPath?: string) {
   initDatabase(dbPath);
 
   const app = express();
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -26,7 +27,21 @@ export function createApp(dbPath?: string) {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
-  app.use(cors());
+  app.use(
+    cors({
+      origin: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'Accept',
+        'Mcp-Session-Id',
+        'MCP-Protocol-Version',
+        'Last-Event-ID',
+      ],
+      exposedHeaders: ['Mcp-Session-Id'],
+    })
+  );
   app.use(express.json({ limit: '2mb' }));
 
   app.get('/health', (_req, res) => {

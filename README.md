@@ -136,12 +136,15 @@ This repository includes a production multi-stage `Dockerfile` and `render.yaml`
 ## Automated Tests & M6 Eval Results
 
 ### Automated Test Suites (`npm test` + GitHub Actions CI)
-Runs **19 deterministic tests** across 2 suites ([`tests/integration.test.ts`](./tests/integration.test.ts) & [`tests/edge-cases.test.ts`](./tests/edge-cases.test.ts), zero LLM API key required) locally and automatically on every push via [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) covering signup/login, `/api/eval/token`, per-user isolation, ETA filters, unknown cities & `NaN` query params, fractional/negative/excessive quantities, all **9/9** closed restaurants, all **8/8** prompt-injected restaurant descriptions, cross-city dynamic address-injection blocking, all **7/7** allergens & aliases, all **4/4** diets, official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`, `confirmation_id` expiry/replay/tampering/profile-change/mid-checkout-closure invalidation, `> ₹2,000` high-value gating, order lifecycle & double-cancel rules, `/health` dataset verification, malformed JSON handling, provider auto-detection (Gemini / OpenRouter / OpenAI), and Group Orders:
+Runs **34 deterministic tests** across 3 suites ([`tests/integration.test.ts`](./tests/integration.test.ts), [`tests/edge-cases.test.ts`](./tests/edge-cases.test.ts), and [`tests/hidden-eval-sim.test.ts`](./tests/hidden-eval-sim.test.ts) — a **15-task adversarial Streamable HTTP MCP hidden-eval simulator**, zero LLM API key required) locally and automatically on every push via [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) covering signup/login, `/api/eval/token`, per-user isolation, cross-city ETA accuracy, unknown cities & `NaN` query params, fractional/negative/excessive quantities, all **9/9** closed restaurants, all **8/8** prompt-injected restaurant descriptions, cross-city dynamic address-injection blocking, all **7/7** allergens & aliases, all **4/4** diets, MCP Inspector CORS headers (`Mcp-Session-Id`), official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`, `confirmation_id` expiry/replay/tampering/theft/profile-change/mid-checkout-closure invalidation, `> ₹2,000` high-value gating, order lifecycle & double-cancel rules, `/health` dataset verification, malformed JSON handling, provider auto-detection (Gemini / OpenRouter / OpenAI), and Group Orders:
 
 ```bash
 npm test
-# Test Files  2 passed (2)
-#      Tests  19 passed (19)
+# Test Files  3 passed (3)
+#      Tests  34 passed (34)
+
+# One-command live deployment verifier (works locally or against Render HTTPS):
+BASE_URL=https://<your-app>.onrender.com npm run verify:live -- --chat
 ```
 
 ### M6 End-to-End Agent Evals (`npm run eval`)

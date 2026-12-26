@@ -24,10 +24,10 @@ Twiggy Genie is a full-stack AI food-ordering platform built around three tightl
 │ Express Server (Single-Service Render Deployment)                   │
 │                                                                     │
 │  ┌──────────────────────────────┐  ┌─────────────────────────────┐  │
-│  │ Twiggy MCP Server (/mcp)     │◄─┤ Genie Agent (Groq LLM)      │  │
+│  │ Twiggy MCP Server (/mcp)     │◄─┤ Genie Agent (Gemini LLM)    │  │
 │  │ Official @modelcontextprotocol│  │ Connected via Official MCP  │  │
 │  │ /sdk + Typed Zod Schemas     │  │ Client + InMemoryTransport  │  │
-│  │ 8 Tools, Per-User Auth       │  │ + Code Confirmation Gate    │  │
+│  │ 8 Tools, Per-User Auth       │  │ + Code Confirmation & Cap   │  │
 │  └──────────────┬───────────────┘  └─────────────────────────────┘  │
 │                 │                                                   │
 │                 ▼                                                   │
@@ -100,32 +100,38 @@ Every guardrail is implemented in deterministic TypeScript (`server/services/gua
 ### 4. Delivery ETA Calculation
 
 Delivery ETA follows the exact formula `ETA = prep_minutes + travel_minutes`:
-- Each city uses its dataset centroid as the default user location (or custom `lat`/`lng` when supplied).
-- `distance_km` is computed via Haversine great-circle distance between user `(lat, lng)` and restaurant `(lat, lng)`.
+- Each city uses its dataset centroid as the default user location (or custom `lat`/`lng` when supplied). When a user searches or previews a restaurant outside their home city, ETA is computed from that target city's centroid so cross-city searches return realistic local travel times.
+- `distance_km` is computed via Haversine great-circle distance between origin `(lat, lng)` and restaurant `(lat, lng)`.
 - `travel_minutes = clamp(round(distance_km * 2.4 + 3), 5, 45)`.
 - For multi-item carts, `estimated_eta_minutes = max(item.prep_minutes) + travel_minutes`.
 
 ### 5. MCP Transport Architecture
 
-- **External clients** connect over **Streamable HTTP** at `POST /mcp` with `Authorization: Bearer <token>` using `@modelcontextprotocol/sdk`'s `StreamableHTTPServerTransport` in stateless mode (`sessionIdGenerator: undefined`, `enableJsonResponse: true`). Each request constructs a fresh `McpServer` scoped strictly to the authenticated user—eliminating cross-user state leakage and ensuring zero stale-session errors across container restarts.
-- **Genie** connects to the exact same `createTwiggyMcpServer(user)` over `@modelcontextprotocol/sdk`'s `InMemoryTransport`, exercising the real MCP JSON-RPC `tools/list` and `tools/call` contract on every turn.
+- **External clients** connect over **Streamable HTTP** at `POST /mcp` with `Authorization: Bearer <token>` using `@modelcontextprotocol/sdk`'s `StreamableHTTPServerTransport` in stateless mode (`sessionIdGenerator: undefined`, `enableJsonResponse: true`). Express enables `trust proxy` and MCP-compliant CORS (`Mcp-Session-Id`, `MCP-Protocol-Version`, `Authorization`, `exposedHeaders: ['Mcp-Session-Id']`) so browser-based MCP Inspector and remote assistants connect seamlessly. Each request constructs a fresh `McpServer` scoped strictly to the authenticated user—eliminating cross-user state leakage and ensuring zero stale-session errors across container restarts.
+- **Genie** connects to the exact same `createTwiggyMcpServer(user)` over `@modelcontextprotocol/sdk`'s `InMemoryTransport`, exercising the real MCP JSON-RPC `tools/list` and `tools/call` contract on every turn. Provider selection auto-detects `GEMINI_API_KEY` (default `gemini-3.5-flash-lite`), `OPENROUTER_API_KEY`, or `OPENAI_API_KEY`.
 
 ---
 
 ## Real Eval Failures Diagnosed & Fixed (Walkthrough Case Study)
 
-Running our 30-intent M6 benchmark surfaced concrete failure modes between v1 (`24/30`, 80.0%) and v2 (`30/30`, 100.0%, `0%` constraint violations):
+Running our M6 benchmark surfaced concrete failure modes between baseline v1 (`24/30`, 80.0%) and our final Google Gemini (`gemini-3.5-flash-lite`) build (**`29/30`, 96.7%** on the 30-intent suite; **`36/37`, 97.3%** across intents `#01`–`#37`; **`0%` constraint violations**):
 
 1. **Intent #02 (*"get me a light jain lunch"* in Mumbai)**:
    - *Failure*: In v1, Genie searched with literal descriptive tokens (`query: "light jain lunch"`) and hallucinated an unasked-for `cuisine: "North Indian"` filter—returning 0 matches or stopping after printing a table instead of adding the best safe Jain dish and previewing the order.
-   - *Fix*: Expanded the search tokenizer stop-word list in `server/services/commerce.ts` (filtering non-dish descriptors like `light`, `lunch`, `jain`, `veg`, `spicy`), compacted `search_restaurants` payloads by ~60%, and instructed Genie in `server/agent/genie.ts` never to invent unrequested `cuisine` filters and to always build a real `preview_order` cart preview on actionable `"get me..."` / `"order..."` requests.
-   - *Outcome*: Intent #02 now builds a verified Jain cart preview (`₹273`, with `confirmation_id`) and waits for `"yes"`.
+   - *Fix*: Expanded the search tokenizer stop-word list in `server/services/commerce.ts` (filtering non-dish descriptors like `light`, `lunch`, `jain`, `veg`, `spicy`), compacted `search_restaurants` payloads by ~60%, and instructed Genie in `server/agent/genie.ts` never to invent unrequested `cuisine` filters and to always build a real `preview_order` cart preview on actionable requests.
+   - *Outcome*: Intent #02 reliably builds a verified Jain cart preview (`₹273–₹316`, with `confirmation_id`) and waits for `"yes"`.
 
-2. **Groq Tool-Call Schema Validation (`400 Tool call validation failed`) on Intents #10 & #15**:
-   - *Failure*: `qwen/qwen3.8-27b` emitted explicit `null` values for omitted optional numeric arguments (`max_price: null`, `max_spice: null`), which Groq's server-side validator rejected against strict non-nullable Zod schemas.
-   - *Fix*: Added `makeOptionalParamsNullable()` for the OpenAI/Groq tool schema projection and `stripNullishArgs()` before forwarding arguments to `mcpClient.callTool()`, keeping the MCP server's own Zod schemas strict while eliminating 100% of `400` validation failures.
+2. **Budget Overshoots Due to Delivery Fee + GST (Intents #01 & #07)**:
+   - *Failure*: Picking a `₹270` dish for a *"under ₹300"* request produced a `₹314` final cart total once `₹30` delivery fee + `5%` GST were added.
+   - *Fix*: Added pre-computed `est_total` on dish tool outputs, prioritized `est_total <= max_price` in search ranking, and enforced user-stated spending caps (`"under 300"`, `"300 ke andar"`, `"under 150"`) **in code** inside `server/agent/genie.ts` with automatic cart rollback (`EXCEEDS_REQUESTED_BUDGET`) if a dish pushes total spend over the cap.
+   - *Outcome*: `0%` budget violations across all evaluated intents.
 
-3. **Pune Dataset Sparsity & High-Value Warning on Intent #05 (*"order 10 paneer biryanis for the office"*)**:
-   - *Failure*: Pune has `0` biryani listings in `dishes.json`. In v1, Genie stopped at "no paneer biryani found" without mentioning that a 10-portion office order exceeds ₹2,000.
-   - *Fix*: Instructed Genie to search broader city substitutes (`paneer`) when a dish doesn't exist in that city and always surface the explicit `> ₹2,000` high-value re-confirmation warning for bulk quantities.
+3. **Gemini 3.x Multi-Step Tool Calling & High-Value Warning on Intent #05 (*"order 10 paneer biryanis for the office"*)**:
+   - *Failure*: Gemini 3.x requires preserving `extra_content.google.thought_signature` on `tool_calls` across multi-step tool loops, and Pune has `0` biryani listings in `dishes.json`, causing early iterations to miss the `> ₹2,000` re-confirmation warning.
+   - *Fix*: Preserved `extra_content` verbatim across assistant tool turns, bumped max tool iterations to `10`, and made Genie's fallback summary cart-aware so bulk orders always surface the explicit `> ₹2,000` high-value warning.
+
+4. **Cross-City ETA Distance Bug Caught by Adversarial MCP Testing (`tests/hidden-eval-sim.test.ts`)**:
+   - *Failure*: When a user profiled in Bengaluru searched `search_restaurants({ city: "Mumbai", max_eta_minutes: 40 })`, distance was computed from the user's Bengaluru coordinates (~845 km), saturating travel time at 45 min and returning 0 results.
+   - *Fix*: Updated `server/services/commerce.ts` so searches/menus/carts in a city other than `user.city` compute local Haversine travel time from the target city's centroid.
+
 

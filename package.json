@@ -11,7 +11,8 @@
     "build": "npm run build:web && npm run build:server",
     "start": "node dist/server/index.js",
     "test": "vitest run",
-    "eval": "tsx evals/run_evals.ts"
+    "eval": "tsx evals/run_evals.ts",
+    "verify:live": "tsx scripts/verify-live.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",

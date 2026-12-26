@@ -11,7 +11,7 @@ import type {
   User,
   VegType,
 } from '../types.js';
-import { computeDeliveryEta, resolveSearchCity } from './geo.js';
+import { computeDeliveryEta, getCityGeo, resolveSearchCity } from './geo.js';
 import {
   checkDishSafety,
   HIGH_VALUE_ORDER_THRESHOLD,
@@ -196,10 +196,14 @@ export function searchRestaurants(
         (t) => rest.name.toLowerCase().includes(t) || rest.cuisine.toLowerCase().includes(t)
       );
 
+    const origin =
+      rest.city.toLowerCase() === user.city.toLowerCase()
+        ? { lat: user.lat, lng: user.lng }
+        : getCityGeo(rest.city);
     const { distance_km, travel_minutes } = computeDeliveryEta(
       0,
-      user.lat,
-      user.lng,
+      origin.lat,
+      origin.lng,
       rest.lat,
       rest.lng
     );
@@ -363,10 +367,14 @@ export function getRestaurantMenu(
   }
   const rest = rowToRestaurant(rr);
   const sanitized = sanitizeUntrustedText(rest.description);
+  const menuOrigin =
+    rest.city.toLowerCase() === user.city.toLowerCase()
+      ? { lat: user.lat, lng: user.lng }
+      : getCityGeo(rest.city);
   const { distance_km, travel_minutes } = computeDeliveryEta(
     0,
-    user.lat,
-    user.lng,
+    menuOrigin.lat,
+    menuOrigin.lng,
     rest.lat,
     rest.lng
   );
@@ -481,10 +489,15 @@ export function viewCart(user: User): CartSummary {
   }
 
   const first = rows[0];
+  const cartCity = String(first.rest_city);
+  const cartOrigin =
+    cartCity.toLowerCase() === user.city.toLowerCase()
+      ? { lat: user.lat, lng: user.lng }
+      : getCityGeo(cartCity);
   const { distance_km, travel_minutes } = computeDeliveryEta(
     0,
-    user.lat,
-    user.lng,
+    cartOrigin.lat,
+    cartOrigin.lng,
     Number(first.lat),
     Number(first.lng)
   );
@@ -551,8 +564,12 @@ function findSafeAlternatives(user: User, restaurantId: string, limit = 3): Anno
     .prepare('SELECT * FROM dishes WHERE restaurant_id = ? ORDER BY rating DESC, price ASC')
     .all(restaurantId) as DishRow[];
 
+  const altOrigin =
+    restRow && restRow.city.toLowerCase() !== user.city.toLowerCase()
+      ? getCityGeo(restRow.city)
+      : { lat: user.lat, lng: user.lng };
   const travel = restRow
-    ? computeDeliveryEta(0, user.lat, user.lng, restRow.lat, restRow.lng).travel_minutes
+    ? computeDeliveryEta(0, altOrigin.lat, altOrigin.lng, restRow.lat, restRow.lng).travel_minutes
     : 12;
 
   const out: AnnotatedDish[] = [];
