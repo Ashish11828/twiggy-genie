@@ -243,7 +243,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         setListening(false);
         const blob = new Blob(chunks, { type: 'audio/webm' });
         try {
-          setVoiceNote('Transcribing with Groq Whisper...');
+          setVoiceNote('Transcribing voice order...');
           const res = await api.transcribeVoice(blob);
           setVoiceNote(null);
           if (res.text) {

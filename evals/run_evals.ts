@@ -74,8 +74,17 @@ async function run() {
     });
   }
 
+  const detectedModel =
+    process.env.LLM_MODEL ||
+    (process.env.GEMINI_API_KEY
+      ? 'gemini-2.5-flash'
+      : process.env.OPENROUTER_API_KEY
+        ? 'google/gemini-2.5-flash'
+        : process.env.OPENAI_API_KEY
+          ? 'gpt-4o-mini'
+          : 'gemini-2.5-flash');
   console.log(`\nRunning Twiggy Genie M6 Evals (${intents.length} intents) against ${baseUrl}`);
-  console.log(`Model: ${process.env.LLM_MODEL || 'qwen/qwen3.8-27b'}\n`);
+  console.log(`Model: ${detectedModel}\n`);
 
   const outcomes: IntentEvalOutcome[] = [];
 
@@ -267,7 +276,7 @@ async function run() {
 
     const summary = {
       timestamp: new Date().toISOString(),
-      model: process.env.LLM_MODEL || 'qwen/qwen3.8-27b (with Groq fallback)',
+      model: detectedModel,
       intents_evaluated: total,
       task_success_count: passedCount,
       task_success_rate_pct: Number(((passedCount / total) * 100).toFixed(1)),

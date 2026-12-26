@@ -22,7 +22,7 @@
 - **G1 — Streaming Replies + Readable Tool-Call Trace**: Token-by-token SSE streaming with collapsible MCP tool cards showing arguments, duration (`ms`), guardrail status (`OK` vs `BLOCKED`), and JSON results.
 - **G2 — Preference Memory**: Learns top ordered dishes/restaurants from past orders and surfaces a one-click **"Order My Usual"** banner + passes order memory to Genie.
 - **G3 — Live Order Tracking in Chat (SSE)**: Real-time SSE stream (`/api/orders/stream`) pushes live 5-stage progress bars directly into the chat timeline and sidebar, with inline cancellation while `PLACED` / `ACCEPTED`.
-- **Bonus — Voice Ordering (Speech In & Out)**: Web Speech API mic input + server-side **Groq Whisper** (`whisper-large-v3-turbo`) audio transcription (`POST /api/voice/transcribe`), plus optional Indian-English (`en-IN`) spoken replies via Web Speech Synthesis.
+- **Bonus — Voice Ordering (Speech In & Out)**: Web Speech API mic input + server-side **Google Gemini multimodal audio** (or OpenAI Whisper) transcription (`POST /api/voice/transcribe`), plus optional Indian-English (`en-IN`) spoken replies via Web Speech Synthesis.
 - **Bonus — Hinglish Support**: Native understanding and responses in Hinglish (*"bhai kuch spicy veg bhej do 300 ke andar"*, *"haan order kar do"*).
 - **Bonus — Collaborative Group Orders**: Host creates a shareable link (`/group/GRP-XXXXXX`); friends open the link, add dishes (respecting host allergen guardrails), and the host syncs everyone's picks straight into their cart.
 - **Bonus — Time-of-Day & City Weather Suggestions**: Adapts safe meal picks to IST time slot (Breakfast / Lunch / Evening Snacks / Dinner / Late Night) and Indian city weather context.
@@ -36,7 +36,7 @@ git clone https://github.com/Ashish11828/twiggy-genie.git
 cd twiggy-genie
 npm install
 cp .env.example .env
-# Add your GROQ_API_KEY in .env
+# Add GEMINI_API_KEY (recommended), OPENROUTER_API_KEY, or OPENAI_API_KEY in .env
 npm run build
 npm start
 ```
@@ -126,7 +126,7 @@ Add to `~/.cursor/mcp.json` (or Claude Desktop via `mcp-remote`):
 This repository includes a production multi-stage `Dockerfile` and `render.yaml` Blueprint that builds and serves the Commerce API, `/mcp` Streamable HTTP server, and Genie React SPA from a single Render Web Service:
 
 1. Push/connect `Ashish11828/twiggy-genie` in the [Render Dashboard](https://dashboard.render.com/) via **New → Blueprint** (or **New → Web Service → Docker**).
-2. Set the secret environment variable `GROQ_API_KEY` (other defaults in `render.yaml` work out of the box).
+2. Set **`GEMINI_API_KEY`** (free key from [Google AI Studio](https://aistudio.google.com/apikey)) — or set `OPENROUTER_API_KEY` or `OPENAI_API_KEY` instead (auto-detected with zero code changes).
 3. Render automatically builds the Docker image, verifies `/health`, and exposes your public HTTPS URL (e.g., `https://twiggy-genie.onrender.com/mcp`).
 
 ---

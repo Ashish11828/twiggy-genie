@@ -5,6 +5,7 @@ import type { Server } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { resolveLlmProvider } from '../server/agent/genie.js';
 import { closeDatabase, getDb } from '../server/db/database.js';
 import { createApp } from '../server/index.js';
 import { advanceOrderOnce, stopAllSimulations } from '../server/services/simulator.js';
@@ -360,6 +361,47 @@ describe('Adversarial Edge Cases: MCP Protocol & Cancellation State Machine', ()
       expect((cancel2.structuredContent as { code: string }).code).toBe('ALREADY_CANCELLED');
     } finally {
       await client.close();
+    }
+  });
+
+  it('auto-detects Gemini, OpenRouter, and OpenAI providers cleanly without Groq', () => {
+    const saved = {
+      GEMINI_API_KEY: process.env.GEMINI_API_KEY,
+      OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+      OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+      LLM_API_KEY: process.env.LLM_API_KEY,
+      LLM_BASE_URL: process.env.LLM_BASE_URL,
+      LLM_MODEL: process.env.LLM_MODEL,
+    };
+    try {
+      delete process.env.LLM_API_KEY;
+      delete process.env.LLM_BASE_URL;
+      delete process.env.LLM_MODEL;
+      delete process.env.OPENROUTER_API_KEY;
+      delete process.env.OPENAI_API_KEY;
+
+      process.env.GEMINI_API_KEY = 'test-gemini';
+      const g = resolveLlmProvider();
+      expect(g.provider).toBe('gemini');
+      expect(g.baseURL).toContain('generativelanguage.googleapis.com');
+      expect(g.models[0]).toBe('gemini-2.5-flash');
+
+      delete process.env.GEMINI_API_KEY;
+      process.env.OPENROUTER_API_KEY = 'test-or';
+      const or = resolveLlmProvider();
+      expect(or.provider).toBe('openrouter');
+      expect(or.baseURL).toContain('openrouter.ai');
+
+      delete process.env.OPENROUTER_API_KEY;
+      process.env.OPENAI_API_KEY = 'test-oai';
+      const oai = resolveLlmProvider();
+      expect(oai.provider).toBe('openai');
+      expect(oai.baseURL).toContain('api.openai.com');
+    } finally {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
     }
   });
 });

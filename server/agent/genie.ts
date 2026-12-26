@@ -37,33 +37,87 @@ export interface GenieRunResult {
   model: string;
 }
 
-const GROQ_FALLBACK_MODELS = [
-  'qwen/qwen3.8-27b',
-  'openai/gpt-oss-20b',
-  'openai/gpt-oss-120b',
-];
+const GEMINI_FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+const OPENROUTER_FALLBACK_MODELS = ['google/gemini-2.5-flash', 'openai/gpt-4o-mini'];
+const OPENAI_FALLBACK_MODELS = ['gpt-4o-mini', 'gpt-4.1-mini'];
 
-function getLlmConfig(): { client: OpenAI; models: string[] } {
-  const apiKey = process.env.LLM_API_KEY || process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    throw new Error('Missing GROQ_API_KEY (or LLM_API_KEY / OPENAI_API_KEY) environment variable');
+export function resolveLlmProvider(): {
+  provider: 'gemini' | 'openrouter' | 'openai' | 'custom';
+  apiKey: string;
+  baseURL: string;
+  models: string[];
+} {
+  // Explicit custom override
+  if (process.env.LLM_API_KEY && process.env.LLM_BASE_URL) {
+    const primary = process.env.LLM_MODEL || 'gemini-2.5-flash';
+    return {
+      provider: 'custom',
+      apiKey: process.env.LLM_API_KEY,
+      baseURL: process.env.LLM_BASE_URL,
+      models: [primary],
+    };
   }
-  const baseURL = process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1';
-  const primary = process.env.LLM_MODEL || 'qwen/qwen3.8-27b';
-  const isGroq = baseURL.includes('groq.com');
-  const models = isGroq
-    ? [primary, ...GROQ_FALLBACK_MODELS.filter((m) => m !== primary)]
-    : [primary];
+
+  // 1. Google Gemini API (default recommended provider — OpenAI-compatible endpoint)
+  if (process.env.GEMINI_API_KEY) {
+    const primary = process.env.LLM_MODEL || 'gemini-2.5-flash';
+    return {
+      provider: 'gemini',
+      apiKey: process.env.GEMINI_API_KEY,
+      baseURL: process.env.LLM_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai/',
+      models: [primary, ...GEMINI_FALLBACK_MODELS.filter((m) => m !== primary)],
+    };
+  }
+
+  // 2. OpenRouter API
+  if (process.env.OPENROUTER_API_KEY) {
+    const primary = process.env.LLM_MODEL || 'google/gemini-2.5-flash';
+    return {
+      provider: 'openrouter',
+      apiKey: process.env.OPENROUTER_API_KEY,
+      baseURL: process.env.LLM_BASE_URL || 'https://openrouter.ai/api/v1',
+      models: [primary, ...OPENROUTER_FALLBACK_MODELS.filter((m) => m !== primary)],
+    };
+  }
+
+  // 3. OpenAI API
+  if (process.env.OPENAI_API_KEY) {
+    const primary = process.env.LLM_MODEL || 'gpt-4o-mini';
+    return {
+      provider: 'openai',
+      apiKey: process.env.OPENAI_API_KEY,
+      baseURL: process.env.LLM_BASE_URL || 'https://api.openai.com/v1',
+      models: [primary, ...OPENAI_FALLBACK_MODELS.filter((m) => m !== primary)],
+    };
+  }
+
+  throw new Error(
+    'Missing LLM API key. Set GEMINI_API_KEY (recommended), OPENROUTER_API_KEY, OPENAI_API_KEY, or LLM_API_KEY + LLM_BASE_URL.'
+  );
+}
+
+function getLlmConfig(): { client: OpenAI; models: string[]; provider: string } {
+  const cfg = resolveLlmProvider();
+  const defaultHeaders =
+    cfg.provider === 'openrouter'
+      ? { 'HTTP-Referer': 'https://github.com/Ashish11828/twiggy-genie', 'X-Title': 'Twiggy Genie' }
+      : undefined;
 
   return {
-    client: new OpenAI({ apiKey, baseURL, maxRetries: 0 }),
-    models,
+    client: new OpenAI({
+      apiKey: cfg.apiKey,
+      baseURL: cfg.baseURL,
+      maxRetries: 0,
+      ...(defaultHeaders ? { defaultHeaders } : {}),
+    }),
+    models: cfg.models,
+    provider: cfg.provider,
   };
 }
 
 /**
- * Resilient Groq/OpenAI caller: rotates across fallback models immediately on HTTP 429
- * (avoiding free-tier single-model TPM bottlenecks) with brief backoff if all models are hot.
+ * Resilient multi-model caller: rotates across fallback models on HTTP 429/5xx
+ * or provider tool-schema hiccups with exponential backoff.
  */
 async function callWithFallback<T>(
   models: string[],
@@ -90,21 +144,27 @@ async function callWithFallback<T>(
         throw err;
       }
     }
-    await new Promise((r) => setTimeout(r, 3000 * (round + 1)));
+    await new Promise((r) => setTimeout(r, 2500 * (round + 1)));
   }
   throw lastError;
 }
 
 function estimateCostUsd(model: string, promptTokens: number, completionTokens: number): number {
   const m = model.toLowerCase();
-  let inRate = 0.1;
-  let outRate = 0.3;
-  if (m.includes('120b')) {
+  let inRate = 0.15;
+  let outRate = 0.6;
+  if (m.includes('gemini-2.0-flash')) {
+    inRate = 0.1;
+    outRate = 0.4;
+  } else if (m.includes('gemini-2.5-flash')) {
     inRate = 0.15;
     outRate = 0.6;
-  } else if (m.includes('20b')) {
-    inRate = 0.075;
-    outRate = 0.3;
+  } else if (m.includes('gpt-4o-mini')) {
+    inRate = 0.15;
+    outRate = 0.6;
+  } else if (m.includes('gpt-4.1-mini')) {
+    inRate = 0.4;
+    outRate = 1.6;
   }
   return Number(((promptTokens * inRate + completionTokens * outRate) / 1_000_000).toFixed(6));
 }
@@ -255,13 +315,18 @@ function compactToolResultForLlm(toolName: string, payload: Record<string, unkno
  * Makes optional JSON-Schema parameters nullable for LLM providers (like Groq/Qwen)
  * that emit `null` for unset optional fields, then strips `null` before calling MCP.
  */
-function makeOptionalParamsNullable(schema: Record<string, unknown>): Record<string, unknown> {
+function cleanSchemaForProvider(
+  schema: Record<string, unknown>,
+  allowNullableArrays: boolean
+): Record<string, unknown> {
   const clone = JSON.parse(JSON.stringify(schema)) as Record<string, unknown>;
+  delete clone.$schema;
+  delete clone.additionalProperties;
   const required = new Set(Array.isArray(clone.required) ? (clone.required as string[]) : []);
   const props = clone.properties as Record<string, Record<string, unknown>> | undefined;
   if (props && typeof props === 'object') {
     for (const [key, prop] of Object.entries(props)) {
-      if (!required.has(key) && typeof prop.type === 'string') {
+      if (allowNullableArrays && !required.has(key) && typeof prop.type === 'string') {
         prop.type = [prop.type, 'null'];
       }
     }
@@ -280,14 +345,15 @@ function stripNullishArgs(args: Record<string, unknown>): Record<string, unknown
 }
 
 function mcpToolsToOpenAiTools(
-  mcpTools: Array<{ name: string; description?: string; inputSchema: Record<string, unknown> }>
+  mcpTools: Array<{ name: string; description?: string; inputSchema: Record<string, unknown> }>,
+  allowNullableArrays = false
 ): ChatCompletionTool[] {
   return mcpTools.map((t) => ({
     type: 'function',
     function: {
       name: t.name,
       description: (t.description ?? t.name).slice(0, 180),
-      parameters: makeOptionalParamsNullable(t.inputSchema),
+      parameters: cleanSchemaForProvider(t.inputSchema, allowNullableArrays),
     },
   }));
 }
@@ -299,7 +365,7 @@ export async function runGenieTurn(
   callbacks: GenieStreamCallbacks = {}
 ): Promise<GenieRunResult> {
   const startTime = Date.now();
-  const { client: llm, models } = getLlmConfig();
+  const { client: llm, models, provider } = getLlmConfig();
 
   // Connect Genie to the EXACT Twiggy MCP Server via official MCP Client + InMemoryTransport
   const mcpServer = createTwiggyMcpServer(user);
@@ -319,7 +385,8 @@ export async function runGenieTurn(
   try {
     const listed = await mcpClient.listTools();
     const openAiTools = mcpToolsToOpenAiTools(
-      listed.tools as Array<{ name: string; description?: string; inputSchema: Record<string, unknown> }>
+      listed.tools as Array<{ name: string; description?: string; inputSchema: Record<string, unknown> }>,
+      provider === 'custom'
     );
 
     const messages: ChatCompletionMessageParam[] = [
@@ -353,7 +420,6 @@ export async function runGenieTurn(
 
       const buildExtra = (m: string): Record<string, unknown> => {
         if (m.includes('gpt-oss')) return { reasoning_effort: 'low' };
-        if (m.includes('qwen')) return { reasoning_effort: 'none' };
         return {};
       };
 
