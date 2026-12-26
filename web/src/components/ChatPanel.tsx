@@ -505,18 +505,23 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                 </div>
               )}
 
-              <div className="msg-bubble">
-                {msg.role === 'assistant' ? (
-                  msg.content ? (
-                    <MarkdownText content={msg.content} />
-                  ) : streaming ? (
-                    <CookingLoader />
-                  ) : (
-                    ''
-                  )
-                ) : (
-                  msg.content
+              <div className={msg.role === 'assistant' ? 'assistant-bubble-wrap' : undefined}>
+                {msg.role === 'assistant' && (
+                  <div className="genie-avatar" aria-hidden="true">G</div>
                 )}
+                <div className="msg-bubble">
+                  {msg.role === 'assistant' ? (
+                    msg.content ? (
+                      <MarkdownText content={msg.content} />
+                    ) : streaming ? (
+                      <CookingLoader />
+                    ) : (
+                      ''
+                    )
+                  ) : (
+                    msg.content
+                  )}
+                </div>
               </div>
 
               {msg.role === 'assistant' &&

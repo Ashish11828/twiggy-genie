@@ -2139,6 +2139,184 @@ body {
   animation-delay: -6s;
 }
 
+/* =========================================================================
+   Flagship App-Grade UI/UX Polish (Buttons, Glass Bubbles, Meters, Scrollbars)
+   ========================================================================= */
+
+.auth-split-shell {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.btn {
+  border-radius: 10px;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.32);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(124, 58, 237, 0.42);
+}
+
+.btn-veg {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+}
+
+.btn-veg:hover:not(:disabled) {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(16, 185, 129, 0.4);
+}
+
+/* Assistant Avatar + Upgraded Glass Chat Bubbles */
+.assistant-bubble-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 92%;
+}
+
+.genie-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #7c3aed 0%, #10b981 100%);
+  color: #fff;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+
+.msg-row.user .msg-bubble {
+  background: linear-gradient(135deg, #6d28d9 0%, #059669 100%);
+  color: #fff;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 8px 22px rgba(46, 16, 101, 0.24);
+}
+
+.msg-row.assistant .msg-bubble {
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 4px 16px 16px 16px;
+  box-shadow: 0 10px 28px rgba(24, 12, 48, 0.14);
+}
+
+/* Floating Pill Chat Composer */
+.composer-form {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(124, 58, 237, 0.22);
+  border-radius: 16px;
+  padding: 7px 9px 7px 16px;
+  box-shadow: 0 10px 26px rgba(24, 12, 48, 0.12);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.composer-form:focus-within {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.18), 0 12px 28px rgba(24, 12, 48, 0.16);
+}
+
+/* Free Delivery Progress Meter */
+.free-delivery-meter {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #f5f3ff 100%);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.free-delivery-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-bottom: 6px;
+}
+
+.free-delivery-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.14);
+  overflow: hidden;
+}
+
+.free-delivery-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed 0%, #10b981 100%);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.free-delivery-unlocked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #047857;
+}
+
+/* Menu Browser Food Thumbnails & Cards */
+.menu-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+
+.dish-card {
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 12px;
+  padding: 11px 14px;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease;
+}
+
+.dish-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(124, 58, 237, 0.35);
+  box-shadow: 0 8px 20px rgba(46, 16, 101, 0.09);
+}
+
+/* Sleek Translucent Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.55);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .steam-wisp,
   .toss-item,
@@ -2162,6 +2340,7 @@ body {
     animation: none !important;
   }
 }
+
 
 
 

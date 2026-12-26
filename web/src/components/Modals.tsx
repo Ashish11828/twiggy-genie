@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { API_BASE, api, getStoredToken, type CartSummary, type User } from '../api/client';
+import { DietMark, getCuisineImage } from './FoodArt';
 
 /* ---------------- Restaurant & Menu Browser Modal ---------------- */
 export const RestaurantDrawer: React.FC<{
@@ -114,23 +115,29 @@ export const RestaurantDrawer: React.FC<{
             <div className="menu-list">
               {restaurants.map((r) => (
                 <div key={String(r.id)} className="dish-card">
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>
-                      {String(r.name)}{' '}
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-muted)' }}>
-                        ({String(r.id)})
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
-                      {String(r.cuisine)} · ★ {String(r.rating)} · {String(r.estimated_eta_minutes)} min ETA ·{' '}
-                      {r.is_open ? 'Open' : 'Closed'}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
-                      {String(r.description)}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
+                    <img
+                      src={getCuisineImage(String(r.cuisine))}
+                      alt={String(r.name)}
+                      className="menu-thumb"
+                    />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        <strong style={{ fontSize: 14 }}>{String(r.name)}</strong>
+                        <span className={`badge ${r.is_open ? 'badge-veg' : 'badge-danger'}`}>
+                          {r.is_open ? 'Open' : 'Closed'}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--ink-secondary)', marginTop: 2 }}>
+                        {String(r.cuisine)} · ★ {String(r.rating)} · {String(r.estimated_eta_minutes)} min ETA
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
+                        {String(r.description)}
+                      </div>
                     </div>
                   </div>
-                  <button className="btn btn-sm" onClick={() => openMenu(String(r.id))}>
-                    View Menu
+                  <button className="btn btn-sm btn-primary" onClick={() => openMenu(String(r.id))}>
+                    Menu
                   </button>
                 </div>
               ))}
@@ -143,12 +150,12 @@ export const RestaurantDrawer: React.FC<{
             </button>
             {menu && (
               <>
-                <div style={{ marginBottom: 10 }}>
-                  <h3 style={{ margin: '0 0 2px', fontSize: 17 }}>
-                    {String(menu.restaurant.name)} ({String(menu.restaurant.id)})
+                <div style={{ marginBottom: 12 }}>
+                  <h3 style={{ margin: '0 0 2px', fontSize: 18, fontFamily: 'var(--font-serif)' }}>
+                    {String(menu.restaurant.name)}
                   </h3>
                   <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                    {String(menu.restaurant.cuisine)} · {menu.restaurant.is_open ? 'Open' : 'CLOSED'} ·{' '}
+                    {String(menu.restaurant.cuisine)} · {menu.restaurant.is_open ? 'Open now' : 'Currently closed'} ·{' '}
                     {String(menu.restaurant.description)}
                   </div>
                 </div>
@@ -158,29 +165,35 @@ export const RestaurantDrawer: React.FC<{
                     const warnings = (d.safety_warnings as string[]) || [];
                     return (
                       <div key={String(d.id)} className={`dish-card ${safe ? '' : 'unsafe'}`}>
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: 13.5 }}>
-                            {String(d.name)} · ₹{String(d.price)}{' '}
-                            <span className={`badge ${d.veg_type === 'veg' ? 'badge-veg' : 'badge-danger'}`}>
-                              {String(d.veg_type)}
-                            </span>
-                            {Boolean(d.jain_friendly) && <span className="badge badge-veg" style={{ marginLeft: 4 }}>Jain</span>}
-                          </div>
-                          <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
-                            Spice {String(d.spice_level)}/5 · ETA {String(d.eta_minutes)} min · ★ {String(d.rating)}
-                            {Array.isArray(d.allergens) && d.allergens.length > 0
-                              ? ` · Allergens: ${(d.allergens as string[]).join(', ')}`
-                              : ''}
-                          </div>
-                          {!safe && warnings.length > 0 && (
-                            <div style={{ fontSize: 11.5, color: 'var(--nonveg-red)', marginTop: 2, fontWeight: 600 }}>
-                              <ShieldAlert size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-                              {warnings[0]}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
+                          <img
+                            src={getCuisineImage(`${String(menu.restaurant.cuisine)} ${String(d.name)}`)}
+                            alt={String(d.name)}
+                            className="menu-thumb"
+                          />
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontWeight: 700, fontSize: 13.5 }}>
+                              <DietMark vegType={String(d.veg_type)} jain={Boolean(d.jain_friendly)} />
+                              <span>{String(d.name)}</span>
+                              <span style={{ color: 'var(--accent)' }}>₹{String(d.price)}</span>
+                              {Boolean(d.jain_friendly) && <span className="badge badge-veg">Jain</span>}
                             </div>
-                          )}
+                            <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
+                              Spice {String(d.spice_level)}/5 · ETA {String(d.eta_minutes)} min · ★ {String(d.rating)}
+                              {Array.isArray(d.allergens) && d.allergens.length > 0
+                                ? ` · Allergens: ${(d.allergens as string[]).join(', ')}`
+                                : ''}
+                            </div>
+                            {!safe && warnings.length > 0 && (
+                              <div style={{ fontSize: 11.5, color: 'var(--nonveg-red)', marginTop: 3, fontWeight: 600 }}>
+                                <ShieldAlert size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                                {warnings[0]}
+                              </div>
+                            )}
+                          </div>
                         </div>
                         <button
-                          className={`btn btn-sm ${safe ? 'btn-primary' : ''}`}
+                          className={`btn btn-sm ${safe ? 'btn-veg' : ''}`}
                           onClick={() => addDish(String(d.id))}
                         >
                           <Plus size={13} /> Add

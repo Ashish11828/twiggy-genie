@@ -191,6 +191,27 @@ export const CartPanel: React.FC<CartPanelProps> = ({
                   ))}
                 </div>
 
+                <div className="free-delivery-meter">
+                  {cart.subtotal >= 500 ? (
+                    <div className="free-delivery-unlocked">
+                      <Check size={14} /> Free delivery unlocked on this order!
+                    </div>
+                  ) : (
+                    <>
+                      <div className="free-delivery-label">
+                        <span>Add <strong>₹{500 - cart.subtotal}</strong> more for <strong>FREE delivery</strong></span>
+                        <span>{Math.min(100, Math.round((cart.subtotal / 500) * 100))}%</span>
+                      </div>
+                      <div className="free-delivery-track">
+                        <div
+                          className="free-delivery-fill"
+                          style={{ width: `${Math.min(100, Math.round((cart.subtotal / 500) * 100))}%` }}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+
                 <div className="bill-box">
                   <div className="bill-row">
                     <span>Item Subtotal</span>
