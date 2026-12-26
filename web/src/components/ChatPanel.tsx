@@ -177,7 +177,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
   /**
    * BONUS: Voice ordering input — uses Web Speech API when available,
-   * falls back to MediaRecorder + Groq Whisper (/api/voice/transcribe).
+   * falls back to MediaRecorder + server voice transcription (/api/voice/transcribe).
    */
   const toggleVoiceInput = async () => {
     setVoiceNote(null);
@@ -232,7 +232,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       return;
     }
 
-    // Fallback: record audio and transcribe via Groq Whisper
+    // Fallback: record audio and transcribe via server voice API (/api/voice/transcribe)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const rec = new MediaRecorder(stream);

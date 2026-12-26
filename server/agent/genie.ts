@@ -355,7 +355,7 @@ function compactToolResultForLlm(
 }
 
 /**
- * Makes optional JSON-Schema parameters nullable for LLM providers (like Groq/Qwen)
+ * Makes optional JSON-Schema parameters nullable for strict OpenAI-compatible LLM providers
  * that emit `null` for unset optional fields, then strips `null` before calling MCP.
  */
 function cleanSchemaForProvider(

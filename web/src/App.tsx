@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CloudSun, LogOut, Store, Terminal, Users } from 'lucide-react';
 import {
+  API_BASE,
   api,
   getStoredToken,
   setStoredToken,
@@ -72,7 +73,7 @@ export const App: React.FC = () => {
     const token = getStoredToken();
     if (!token) return;
 
-    const es = new EventSource(`/api/orders/stream?token=${encodeURIComponent(token)}`);
+    const es = new EventSource(`${API_BASE}/api/orders/stream?token=${encodeURIComponent(token)}`);
     es.addEventListener('snapshot', (ev) => {
       try {
         const data = JSON.parse((ev as MessageEvent).data) as { orders: OrderRecord[] };

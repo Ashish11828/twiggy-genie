@@ -11,7 +11,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { api, getStoredToken, type CartSummary, type User } from '../api/client';
+import { API_BASE, api, getStoredToken, type CartSummary, type User } from '../api/client';
 
 /* ---------------- Restaurant & Menu Browser Modal ---------------- */
 export const RestaurantDrawer: React.FC<{
@@ -202,7 +202,7 @@ export const RestaurantDrawer: React.FC<{
 export const McpSetupModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [copied, setCopied] = useState(false);
   const token = getStoredToken() ?? '<YOUR_BEARER_TOKEN>';
-  const mcpUrl = `${window.location.origin}/mcp`;
+  const mcpUrl = `${API_BASE || window.location.origin}/mcp`;
 
   const configSnippet = JSON.stringify(
     {

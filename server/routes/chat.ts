@@ -80,7 +80,7 @@ export function createChatRouter(): Router {
   });
 
   /**
-   * BONUS: Voice ordering audio transcription (Groq Whisper).
+   * BONUS: Voice ordering audio transcription (Gemini multimodal / OpenAI Whisper).
    */
   router.post(
     '/voice/transcribe',
