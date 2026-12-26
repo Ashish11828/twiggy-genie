@@ -148,11 +148,19 @@ export function syncGroupOrderToHostCart(user: User, code: string) {
     throw new Error('No items have been added to this group order yet');
   }
 
+  const rest = db
+    .prepare('SELECT is_open, name FROM restaurants WHERE id = ?')
+    .get(group.restaurant_id) as { is_open: number; name: string } | undefined;
+  if (!rest || !rest.is_open) {
+    throw new Error(`${rest?.name ?? group.restaurant_name} is currently closed and cannot accept orders`);
+  }
+
   const skipped: Array<{ dish_name: string; member_name: string; reason: string }> = [];
   let addedCount = 0;
 
-  // Clear host cart first so group items belong cleanly to group restaurant
+  // Clear host cart and invalidate stale confirmations before syncing group items
   db.prepare('DELETE FROM cart_items WHERE user_id = ?').run(user.id);
+  db.prepare('UPDATE order_confirmations SET used = 1 WHERE user_id = ? AND used = 0').run(user.id);
 
   for (const item of group.items) {
     const res = addToCart(user, {

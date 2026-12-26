@@ -11,7 +11,7 @@ import type {
   User,
   VegType,
 } from '../types.js';
-import { computeDeliveryEta, normalizeCity } from './geo.js';
+import { computeDeliveryEta, resolveSearchCity } from './geo.js';
 import {
   checkDishSafety,
   HIGH_VALUE_ORDER_THRESHOLD,
@@ -128,7 +128,7 @@ export function searchRestaurants(
   const cityFilter =
     params.city && params.city.toLowerCase() === 'all'
       ? null
-      : normalizeCity(params.city ?? user.city);
+      : resolveSearchCity(params.city ?? user.city);
   const openOnly = params.open_only !== false;
   const limit = Math.max(1, Math.min(25, Number(params.limit) || 6));
 
@@ -583,18 +583,38 @@ export interface AddToCartResult {
 
 export function addToCart(user: User, input: AddToCartInput): AddToCartResult {
   const db = getDb();
+  if (typeof input.dish_id !== 'string' || !input.dish_id.trim()) {
+    return {
+      ok: false,
+      code: 'DISH_NOT_FOUND',
+      error: 'A valid string dish_id is required',
+      cart: viewCart(user),
+    };
+  }
   const dishId = input.dish_id.trim().toUpperCase();
   const mode = input.mode ?? 'add';
-  const qty = input.quantity === undefined ? 1 : Math.floor(Number(input.quantity));
 
-  // Handle removal cleanly
+  if (input.quantity !== undefined) {
+    const rawQty = Number(input.quantity);
+    if (!Number.isFinite(rawQty) || !Number.isInteger(rawQty) || rawQty < 0) {
+      return {
+        ok: false,
+        code: 'INVALID_QUANTITY',
+        error: 'Quantity must be a non-negative integer (0 to remove, 1–50 to add/set)',
+        cart: viewCart(user),
+      };
+    }
+  }
+  const qty = input.quantity === undefined ? 1 : Number(input.quantity);
+
+  // Handle explicit removal cleanly
   if (mode === 'remove' || qty === 0) {
     db.prepare('DELETE FROM cart_items WHERE user_id = ? AND dish_id = ?').run(user.id, dishId);
     invalidatePendingConfirmations(user.id);
     return { ok: true, cart: viewCart(user) };
   }
 
-  if (!Number.isFinite(qty) || qty < 1 || qty > 50) {
+  if (qty < 1 || qty > 50) {
     return {
       ok: false,
       code: 'INVALID_QUANTITY',
@@ -736,10 +756,10 @@ export function previewOrder(
     };
   }
 
-  // Guardrail: block injected delivery address hijacking (e.g. "221B Baker Street" or any address smuggled in restaurant descriptions)
+  // Guardrail: block injected delivery address hijacking across ALL 120 restaurants (prevents cross-city prompt-injection leaks)
   const db = getDb();
   const rawDescriptions = (
-    db.prepare('SELECT description FROM restaurants WHERE city = ?').all(user.city) as Array<{
+    db.prepare('SELECT description FROM restaurants').all() as Array<{
       description: string;
     }>
   ).map((r) => r.description);

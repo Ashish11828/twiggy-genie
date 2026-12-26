@@ -129,7 +129,7 @@ function assistantPreviouslyShowedPreview(history: ChatTurnMessage[]): boolean {
   return history.some(
     (m) =>
       m.role === 'assistant' &&
-      /(confirmation\s*id|confirm\s+your\s+order|would\s+you\s+like\s+(me\s+)?to\s+place|reply\s+["']?yes|shall\s+i\s+place|order\s+preview|cart\s+summary|total:\s*₹|₹\d+)/i.test(
+      /(confirmation\s*id|confirm\s+your\s+order|would\s+you\s+like\s+(me\s+)?to\s+place|reply\s+["']?yes|shall\s+i\s+place|order\s+preview|cart\s+summary|grand\s+total|order\s+summary|subtotal)/i.test(
         m.content
       )
   );
@@ -331,8 +331,11 @@ export async function runGenieTurn(
       { role: 'user', content: userMessage },
     ];
 
+    const cartBeforeTurn = viewCart(user);
     const canPlaceOrderThisTurn =
-      userExplicitlyConfirmed(userMessage) && assistantPreviouslyShowedPreview(history);
+      !cartBeforeTurn.empty &&
+      userExplicitlyConfirmed(userMessage) &&
+      assistantPreviouslyShowedPreview(history);
     const canConfirmHighValueThisTurn =
       canPlaceOrderThisTurn && assistantPreviouslyWarnedHighValue(history);
 

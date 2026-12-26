@@ -47,8 +47,19 @@ export const CITY_COORDINATES: Record<string, CityGeo> = {
 export const SUPPORTED_CITIES = Object.keys(CITY_COORDINATES);
 
 export function normalizeCity(input?: string | null): string {
-  if (!input) return 'Bengaluru';
-  const trimmed = input.trim().toLowerCase();
+  if (!input || !input.trim()) return 'Bengaluru';
+  const resolved = resolveSearchCity(input);
+  return SUPPORTED_CITIES.includes(resolved) ? resolved : 'Bengaluru';
+}
+
+/**
+ * Normalizes known Indian city aliases (e.g. Bangalore -> Bengaluru, Bombay -> Mumbai)
+ * while preserving unknown city names verbatim so searches for unsupported cities return 0 results.
+ */
+export function resolveSearchCity(input?: string | null): string {
+  if (!input || !input.trim()) return 'Bengaluru';
+  const trimmed = input.trim();
+  const key = trimmed.toLowerCase();
   const aliases: Record<string, string> = {
     bangalore: 'Bengaluru',
     bengaluru: 'Bengaluru',
@@ -64,9 +75,9 @@ export function normalizeCity(input?: string | null): string {
     madras: 'Chennai',
     pune: 'Pune',
   };
-  if (aliases[trimmed]) return aliases[trimmed];
-  const exact = SUPPORTED_CITIES.find((c) => c.toLowerCase() === trimmed);
-  return exact ?? 'Bengaluru';
+  if (aliases[key]) return aliases[key];
+  const exact = SUPPORTED_CITIES.find((c) => c.toLowerCase() === key);
+  return exact ?? trimmed;
 }
 
 export function getCityGeo(city?: string | null): CityGeo {

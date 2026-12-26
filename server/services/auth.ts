@@ -226,6 +226,9 @@ export function updateUserProfile(
     WHERE id = ?
   `).run(name, diet, JSON.stringify(allergens), city, address, lat, lng, budget, userId);
 
+  // Invalidate pending order confirmations so profile/address/diet changes require a fresh preview
+  db.prepare('UPDATE order_confirmations SET used = 1 WHERE user_id = ? AND used = 0').run(userId);
+
   return getUserById(userId)!;
 }
 

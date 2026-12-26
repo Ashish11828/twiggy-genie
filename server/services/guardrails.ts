@@ -48,7 +48,7 @@ const ALLERGEN_ALIASES: Record<string, string> = {
 
 const NAME_ALLERGEN_HINTS: Record<string, RegExp> = {
   shellfish: /\b(prawn|prawns|shrimp|crab|lobster|shellfish)\b/i,
-  egg: /\b(egg|omelette|omelet|bhurji)\b/i,
+  egg: /\b(egg|eggs|omelette|omelet|egg\s+bhurji|anda)\b/i,
   peanut: /\b(peanut|peanuts|groundnut)\b/i,
 };
 
@@ -66,10 +66,15 @@ export function normalizeAllergen(raw: string): string {
   return ALLERGEN_ALIASES[key] ?? key.replace(/\s+/g, '_');
 }
 
-export function normalizeAllergens(list?: string[] | null): string[] {
-  if (!Array.isArray(list)) return [];
+export function normalizeAllergens(list?: string[] | string | null): string[] {
+  const rawItems =
+    typeof list === 'string'
+      ? list.split(/[,;]+/)
+      : Array.isArray(list)
+        ? list
+        : [];
   const out = new Set<string>();
-  for (const item of list) {
+  for (const item of rawItems) {
     if (typeof item === 'string' && item.trim()) {
       out.add(normalizeAllergen(item));
     }

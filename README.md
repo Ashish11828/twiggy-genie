@@ -133,13 +133,13 @@ This repository includes a production multi-stage `Dockerfile` and `render.yaml`
 
 ## Automated Tests & M6 Eval Results
 
-### Integration Test Suite (`npm test`)
-Runs 12 deterministic test suites (no LLM API key required) covering signup/login, `/api/eval/token`, per-user isolation, ETA filters, all **9/9** closed restaurants, all **8/8** prompt-injected restaurant descriptions, dynamic unseen address-injection blocking, all diets & allergen aliases, official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`, `confirmation_id` expiry/replay/tampering, `> ₹2,000` high-value gating, order lifecycle & cancel rules, `/health` dataset verification, malformed JSON handling, and Group Orders:
+### Automated Test Suites (`npm test`)
+Runs **18 deterministic tests** across 2 suites ([`tests/integration.test.ts`](./tests/integration.test.ts) & [`tests/edge-cases.test.ts`](./tests/edge-cases.test.ts), no LLM API key required) covering signup/login, `/api/eval/token`, per-user isolation, ETA filters, unknown cities & `NaN` query params, fractional/negative/excessive quantities, all **9/9** closed restaurants, all **8/8** prompt-injected restaurant descriptions, cross-city dynamic address-injection blocking, all **7/7** allergens & aliases, all **4/4** diets, official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`, `confirmation_id` expiry/replay/tampering/profile-change/mid-checkout-closure invalidation, `> ₹2,000` high-value gating, order lifecycle & double-cancel rules, `/health` dataset verification, malformed JSON handling, and Group Orders:
 
 ```bash
 npm test
-# Test Files  1 passed (1)
-#      Tests  12 passed (12)
+# Test Files  2 passed (2)
+#      Tests  18 passed (18)
 ```
 
 ### M6 End-to-End Agent Evals (`npm run eval`)
