@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Check, Clock, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
 import { api, type CartSummary, type OrderPreview, type OrderRecord } from '../api/client';
-import { DietMark, SteamingHandi } from './FoodArt';
+import { DietMark, getCuisineImage, SteamingHandi } from './FoodArt';
 import { OrderTracker } from './OrderTracker';
 
 interface CartPanelProps {
@@ -153,10 +153,15 @@ export const CartPanel: React.FC<CartPanelProps> = ({
                 <div>
                   {cart.items.map((item) => (
                     <div key={item.dish_id} className="cart-item-row">
-                      <div style={{ flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 600, fontSize: 13.5 }}>
+                      <img
+                        src={getCuisineImage(`${cart.restaurant?.cuisine ?? ''} ${item.name}`)}
+                        alt={item.name}
+                        className="cart-item-thumb"
+                      />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600, fontSize: 13.5 }}>
                           <DietMark vegType={item.veg_type} jain={item.jain_friendly} />
-                          <span>{item.name}</span>
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</span>
                         </div>
                         <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginTop: 2 }}>
                           ₹{item.unit_price} · Spice {item.spice_level}/5

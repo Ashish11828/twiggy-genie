@@ -1282,11 +1282,273 @@ textarea {
   animation: kitchenPing 1.6s ease-out infinite;
 }
 
+/* =========================================================================
+   Real Food Photography, Ken Burns Feast Banner & Infinite Dish Marquee
+   ========================================================================= */
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dishMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Welcome Hero Banner with Real Feast Photography */
+.welcome-hero-visual {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.welcome-banner-media {
+  position: relative;
+  min-height: 176px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.welcome-banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: heroKenBurns 22s ease-in-out infinite;
+}
+
+.welcome-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(24, 17, 13, 0.84) 0%,
+    rgba(24, 17, 13, 0.62) 56%,
+    rgba(24, 17, 13, 0.35) 100%
+  );
+}
+
+.welcome-banner-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: #fff;
+}
+
+.welcome-banner-text h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 25px;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.welcome-banner-text p {
+  margin: 0;
+  color: rgba(255, 248, 240, 0.9);
+  font-size: 13.5px;
+  max-width: 48ch;
+}
+
+.welcome-weather-pill {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.16);
+  border: 1px solid rgba(255, 248, 240, 0.28);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  color: #fff8f0;
+}
+
+.welcome-hero-visual .welcome-hero-art {
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  background: rgba(255, 250, 244, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+}
+
+.welcome-hero-visual .usual-banner {
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding: 13px 20px;
+}
+
+.usual-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 11px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+
+/* Full-Bleed Animated Cuisine Craving Photo Cards */
+.cuisine-photo-card {
+  position: relative;
+  height: 134px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 6px 18px rgba(31, 25, 21, 0.08);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s ease,
+    border-color 0.2s ease;
+}
+
+.cuisine-photo-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 16px 30px rgba(217, 78, 40, 0.2);
+}
+
+.cuisine-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cuisine-photo-card:hover .cuisine-photo-img {
+  transform: scale(1.1);
+}
+
+.cuisine-photo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 14, 10, 0.06) 20%,
+    rgba(20, 14, 10, 0.82) 100%
+  );
+}
+
+.cuisine-eta-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 250, 244, 0.92);
+  color: var(--ink-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.cuisine-photo-caption {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 10px;
+  z-index: 2;
+  color: #fff;
+}
+
+.cuisine-photo-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cuisine-photo-sub {
+  font-size: 11px;
+  color: rgba(255, 248, 240, 0.85);
+  margin-top: 2px;
+}
+
+/* Safe Pick Cards with Food Thumbnails */
+.suggestion-card-media {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.22s ease;
+}
+
+.suggestion-card-media:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(31, 25, 21, 0.08);
+}
+
+.suggestion-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  transition: transform 0.35s ease;
+}
+
+.suggestion-card-media:hover .suggestion-thumb {
+  transform: scale(1.06);
+}
+
+.suggestion-card-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.suggestion-add-cta {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* Cart Item Food Thumbnail */
+.cart-item-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+
 /* Split-Screen Editorial Auth Showcase */
 .auth-split-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1.2fr 0.8fr;
   background: var(--bg-page);
 }
 
@@ -1295,7 +1557,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 44px 48px;
+  padding: 36px 44px;
   background:
     radial-gradient(circle at 18% 20%, #fde7dc 0%, transparent 48%),
     radial-gradient(circle at 82% 82%, #f8e5cc 0%, transparent 52%),
@@ -1305,7 +1567,7 @@ textarea {
 }
 
 .auth-showcase-inner {
-  max-width: 540px;
+  max-width: 600px;
   width: 100%;
 }
 
@@ -1314,69 +1576,139 @@ textarea {
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--accent);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .auth-hero-title {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-family: var(--font-serif);
-  font-size: clamp(30px, 3.3vw, 44px);
+  font-size: clamp(28px, 3vw, 40px);
   line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--ink-primary);
 }
 
 .auth-hero-copy {
-  margin: 0 0 28px;
-  font-size: 15px;
+  margin: 0 0 20px;
+  font-size: 14.5px;
   color: var(--ink-secondary);
-  max-width: 46ch;
+  max-width: 48ch;
 }
 
-.food-orbit-stage {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 28px;
+.feast-hero-frame {
+  position: relative;
+  height: 230px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 197, 178, 0.8);
+  box-shadow: 0 20px 44px rgba(31, 25, 21, 0.16);
+  margin-bottom: 16px;
 }
 
-.food-float-card {
+.feast-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: heroKenBurns 20s ease-in-out infinite;
+}
+
+.feast-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(18, 12, 8, 0.05) 35%, rgba(18, 12, 8, 0.64) 100%);
+}
+
+.feast-steam-overlay {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 210px;
+  height: 84px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.feast-floating-pill {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 13px 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 251, 245, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  animation: foodFloat 4.6s ease-in-out infinite;
+}
+
+.feast-floating-pill strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+.feast-floating-pill span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+/* Infinite Smooth Food Photography Marquee */
+.dish-marquee-viewport {
+  overflow: hidden;
+  margin-bottom: 18px;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.dish-marquee-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  animation: dishMarquee 26s linear infinite;
+}
+
+.dish-marquee-viewport:hover .dish-marquee-track {
+  animation-play-state: paused;
+}
+
+.dish-marquee-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(212, 197, 178, 0.75);
-  box-shadow: 0 12px 28px rgba(31, 25, 21, 0.06);
-  backdrop-filter: blur(8px);
-  animation: foodFloat 4.8s ease-in-out infinite;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(212, 197, 178, 0.78);
+  box-shadow: 0 6px 16px rgba(31, 25, 21, 0.06);
+  flex-shrink: 0;
 }
 
-.food-float-card strong {
+.dish-marquee-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.dish-marquee-info strong {
   display: block;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--ink-primary);
-  line-height: 1.25;
+  white-space: nowrap;
 }
 
-.food-float-card span {
+.dish-marquee-info span {
   display: block;
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-muted);
-  margin-top: 2px;
-}
-
-.food-float-2 {
-  animation-delay: 0.9s;
-}
-
-.food-float-3 {
-  animation-delay: 1.7s;
-}
-
-.food-float-4 {
-  animation-delay: 2.4s;
+  white-space: nowrap;
 }
 
 .auth-trust-row {
@@ -1386,7 +1718,7 @@ textarea {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-secondary);
-  padding-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid rgba(212, 197, 178, 0.6);
 }
 
@@ -1420,9 +1752,12 @@ textarea {
     grid-template-columns: 1fr;
   }
   .auth-showcase {
-    padding: 28px 22px 24px;
+    padding: 24px 20px;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
+  }
+  .feast-hero-frame {
+    height: 185px;
   }
   .welcome-hero-art {
     display: none;
@@ -1430,9 +1765,11 @@ textarea {
 }
 
 @media (max-width: 540px) {
-  .suggestions-grid,
-  .food-orbit-stage {
+  .suggestions-grid {
     grid-template-columns: 1fr;
+  }
+  .cuisine-photo-card {
+    height: 118px;
   }
 }
 
@@ -1440,7 +1777,10 @@ textarea {
   .steam-wisp,
   .toss-item,
   .sizzle-dot,
-  .food-float-card,
+  .feast-hero-img,
+  .welcome-banner-img,
+  .feast-floating-pill,
+  .dish-marquee-track,
   .welcome-hero-art,
   .scooter-svg,
   .scooter-road,
@@ -1452,4 +1792,5 @@ textarea {
     animation: none !important;
   }
 }
+
 

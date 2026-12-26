@@ -29,9 +29,7 @@ import { OrderTracker } from './OrderTracker';
 import {
   CookingLoader,
   CUISINE_CARDS,
-  KulhadChaiArt,
-  MasalaDosaArt,
-  PaneerTikkaArt,
+  getCuisineImage,
   SteamingHandi,
 } from './FoodArt';
 
@@ -307,43 +305,56 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       <div className="chat-scroll" ref={scrollRef}>
         {messages.length === 0 ? (
           <div className="welcome-block">
-            <div className="welcome-hero">
-              <div className="welcome-hero-top">
-                <div style={{ flex: 1 }}>
-                  <h2>
-                    {suggestions ? `${suggestions.greeting}, ${user.name.split(' ')[0]}!` : `Hi ${user.name.split(' ')[0]}!`}
-                  </h2>
-                  <p>
-                    Tell Genie what you’re craving in English or Hinglish. Every suggestion respects your{' '}
-                    <strong>{user.diet}</strong> diet
-                    {user.allergens.length > 0 ? ` and excludes ${user.allergens.join(', ')}` : ''}—enforced in code, never guessed.
-                  </p>
-
-                  {suggestions && (
-                    <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                      <CloudSun size={15} style={{ color: 'var(--accent)' }} />
-                      <span>
-                        <strong>{suggestions.city}</strong> · {suggestions.weather.condition} ({suggestions.weather.temp_c}°C) — {suggestions.weather.vibe}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="welcome-hero-art">
-                  <SteamingHandi size={82} />
+            <div className="welcome-hero welcome-hero-visual">
+              <div className="welcome-banner-media">
+                <img
+                  src="/images/hero-feast.jpg"
+                  alt="Fresh Indian dishes ready to deliver"
+                  className="welcome-banner-img"
+                />
+                <div className="welcome-banner-scrim" />
+                <div className="welcome-banner-content">
+                  <div className="welcome-banner-text">
+                    <h2>
+                      {suggestions ? `${suggestions.greeting}, ${user.name.split(' ')[0]}!` : `Hi ${user.name.split(' ')[0]}!`}
+                    </h2>
+                    <p>
+                      Order in English or Hinglish — your <strong>{user.diet}</strong> diet
+                      {user.allergens.length > 0 ? ` & no-${user.allergens.join('/')} safety` : ''} are enforced in code.
+                    </p>
+                    {suggestions && (
+                      <div className="welcome-weather-pill">
+                        <CloudSun size={14} />
+                        <span>
+                          <strong>{suggestions.city}</strong> · {suggestions.weather.condition} ({suggestions.weather.temp_c}°C)
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="welcome-hero-art">
+                    <SteamingHandi size={68} />
+                  </div>
                 </div>
               </div>
 
               {suggestions?.usual && (
                 <div className="usual-banner">
-                  <div>
-                    <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      Preference Memory · Your Usual
-                    </div>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>
-                      {suggestions.usual.dish_name} from {suggestions.usual.restaurant_name} (₹{suggestions.usual.unit_price})
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
-                      Ordered {suggestions.usual.order_count} times previously
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <img
+                      src={getCuisineImage(suggestions.usual.dish_name)}
+                      alt={suggestions.usual.dish_name}
+                      className="usual-thumb"
+                    />
+                    <div>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        Preference Memory · Your Usual
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: 14 }}>
+                        {suggestions.usual.dish_name} · ₹{suggestions.usual.unit_price}
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
+                        {suggestions.usual.restaurant_name} · Ordered {suggestions.usual.order_count}× before
+                      </div>
                     </div>
                   </div>
                   <button
@@ -367,18 +378,15 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                   <button
                     key={c.name}
                     type="button"
-                    className="cuisine-card"
+                    className="cuisine-photo-card"
                     onClick={() => void sendMessage(c.prompt)}
                   >
-                    <div className="cuisine-card-art">
-                      {c.motif === 'handi' && <SteamingHandi size={48} />}
-                      {c.motif === 'dosa' && <MasalaDosaArt size={46} />}
-                      {c.motif === 'tikka' && <PaneerTikkaArt size={46} />}
-                      {c.motif === 'chai' && <KulhadChaiArt size={44} />}
-                    </div>
-                    <div>
-                      <div className="cuisine-card-name">{c.name}</div>
-                      <div className="cuisine-card-tag">{c.tagline}</div>
+                    <img src={c.image} alt={c.name} className="cuisine-photo-img" />
+                    <div className="cuisine-photo-scrim" />
+                    <span className="cuisine-eta-tag">{c.eta}</span>
+                    <div className="cuisine-photo-caption">
+                      <div className="cuisine-photo-name">{c.name}</div>
+                      <div className="cuisine-photo-sub">{c.tagline}</div>
                     </div>
                   </button>
                 ))}
@@ -387,25 +395,36 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
             {suggestions && suggestions.picks.length > 0 && (
               <div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-muted)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <div className="section-eyebrow">
                   {suggestions.time_slot} Safe Picks in {suggestions.city}
                 </div>
                 <div className="suggestions-grid">
                   {suggestions.picks.map((pick) => (
                     <button
                       key={pick.dish_id}
-                      className="suggestion-card"
+                      className="suggestion-card suggestion-card-media"
                       onClick={() =>
                         sendMessage(
                           `Add ${pick.dish_name} (${pick.dish_id}) from ${pick.restaurant_name} and preview the order`
                         )
                       }
                     >
-                      <div className="suggestion-card-title">
-                        {pick.dish_name} · ₹{pick.price}
-                      </div>
-                      <div className="suggestion-card-meta">
-                        {pick.restaurant_name} · {pick.cuisine} · {pick.eta_minutes} min ETA
+                      <img
+                        src={getCuisineImage(`${pick.cuisine} ${pick.dish_name}`)}
+                        alt={pick.dish_name}
+                        className="suggestion-thumb"
+                      />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="suggestion-card-title">
+                          {pick.dish_name}
+                        </div>
+                        <div className="suggestion-card-meta">
+                          {pick.restaurant_name} · {pick.eta_minutes} min
+                        </div>
+                        <div className="suggestion-card-price">
+                          <span>₹{pick.price}</span>
+                          <span className="suggestion-add-cta">+ Preview</span>
+                        </div>
                       </div>
                     </button>
                   ))}

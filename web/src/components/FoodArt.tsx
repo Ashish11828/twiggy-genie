@@ -248,47 +248,68 @@ export const OrderStageMotion: React.FC<{
 };
 
 /**
- * Interactive Cuisine Pill Strip with subtle culinary motifs.
+ * Maps a cuisine or dish name to one of our curated editorial Indian food photographs.
+ */
+export function getCuisineImage(label?: string | null): string {
+  const s = (label ?? '').toLowerCase();
+  if (/biryani|pulao|rice|hyderabadi|mutton|chicken/.test(s)) return '/images/dish-biryani.jpg';
+  if (/south|dosa|idli|vada|uttapam|sambar|appam|kerala|chettinad/.test(s)) return '/images/dish-dosa.jpg';
+  if (/dessert|sweet|gulab|jamun|kheer|halwa|rasmalai|ice|cake|chai|tea|coffee|lassi|kulfi/.test(s)) {
+    return '/images/dish-dessert.jpg';
+  }
+  return '/images/dish-paneer.jpg';
+}
+
+/**
+ * Interactive Cuisine Photo Cards with real editorial photography.
  */
 export const CUISINE_CARDS: Array<{
   name: string;
   tagline: string;
+  eta: string;
   prompt: string;
-  accent: string;
-  motif: 'handi' | 'dosa' | 'tikka' | 'chai';
+  image: string;
 }> = [
   {
     name: 'Biryani',
     tagline: 'Fragrant dum pots',
+    eta: '22 min',
     prompt: 'Show me the best biryani in my city under 350 and preview one',
-    accent: '#D94E28',
-    motif: 'handi',
+    image: '/images/dish-biryani.jpg',
   },
   {
     name: 'South Indian',
-    tagline: 'Crisp dosas & idlis',
+    tagline: 'Crisp dosas & sambar',
+    eta: '18 min',
     prompt: 'Order a crisp South Indian meal under 300 that arrives fast',
-    accent: '#1D7A4C',
-    motif: 'dosa',
+    image: '/images/dish-dosa.jpg',
   },
   {
     name: 'North Indian',
     tagline: 'Tandoor & curries',
+    eta: '25 min',
     prompt: 'Get me a popular North Indian main course safe for my profile',
-    accent: '#C46819',
-    motif: 'tikka',
+    image: '/images/dish-paneer.jpg',
   },
   {
     name: 'Desserts & Chai',
-    tagline: 'Warm sweets',
+    tagline: 'Warm sweets & kulhad',
+    eta: '16 min',
     prompt: 'Find me a safe dessert under 200 and preview the order',
-    accent: '#A94426',
-    motif: 'chai',
+    image: '/images/dish-dessert.jpg',
   },
 ];
 
+const MARQUEE_DISHES = [
+  { title: 'Hyderabadi Dum Biryani', meta: '24 min · Allergen Checked', img: '/images/dish-biryani.jpg' },
+  { title: 'Ghee Roast Masala Dosa', meta: '19 min · Crisp & Veg', img: '/images/dish-dosa.jpg' },
+  { title: 'Smoky Tandoori Paneer', meta: '26 min · Jain Options', img: '/images/dish-paneer.jpg' },
+  { title: 'Gulab Jamun & Kulhad Chai', meta: '15 min · Warm Sweet', img: '/images/dish-dessert.jpg' },
+];
+
 /**
- * Ambient Culinary Showcase panel for the Sign-In / Onboarding screen.
+ * Editorial Culinary Showcase panel for the Sign-In / Onboarding screen
+ * with Ken Burns feast banner, rising steam overlay, and infinite dish photo marquee.
  */
 export const AuthCulinaryShowcase: React.FC = () => (
   <div className="auth-showcase" aria-hidden="true">
@@ -302,45 +323,50 @@ export const AuthCulinaryShowcase: React.FC = () => (
         single-use checkout confirmation strictly in code.
       </p>
 
-      <div className="food-orbit-stage">
-        <div className="food-float-card food-float-1">
-          <SteamingHandi size={74} />
+      {/* Animated Widescreen Indian Feast Hero Frame */}
+      <div className="feast-hero-frame">
+        <img
+          src="/images/hero-feast.jpg"
+          alt="Indian culinary spread with steaming biryani, masala dosa, paneer tikka, and kulhad chai"
+          className="feast-hero-img"
+        />
+        <div className="feast-hero-scrim" />
+        {/* Delicate rising steam wisps floating above the warm feast */}
+        <svg className="feast-steam-overlay" viewBox="0 0 220 90" fill="none">
+          <path className="steam-wisp steam-1" d="M78 72 C72 52, 86 38, 78 16" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" opacity="0.65" />
+          <path className="steam-wisp steam-2" d="M104 76 C97 54, 112 36, 104 12" stroke="#FFF6E8" strokeWidth="3.2" strokeLinecap="round" opacity="0.72" />
+          <path className="steam-wisp steam-3" d="M130 70 C124 52, 138 38, 130 18" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.58" />
+        </svg>
+        <div className="feast-floating-pill">
+          <SteamingHandi size={32} />
           <div>
-            <strong>Hyderabadi Dum Handi</strong>
-            <span>24 min · Allergen Checked</span>
-          </div>
-        </div>
-
-        <div className="food-float-card food-float-2">
-          <MasalaDosaArt size={58} />
-          <div>
-            <strong>Ghee Roast Masala Dosa</strong>
-            <span>19 min · Veg &amp; Crisp</span>
-          </div>
-        </div>
-
-        <div className="food-float-card food-float-3">
-          <PaneerTikkaArt size={56} />
-          <div>
-            <strong>Smoky Paneer Tikka</strong>
-            <span>27 min · Jain Options</span>
-          </div>
-        </div>
-
-        <div className="food-float-card food-float-4">
-          <KulhadChaiArt size={52} />
-          <div>
-            <strong>Kulhad Masala Chai</strong>
-            <span>15 min · Rainy Day Pick</span>
+            <strong>Live Kitchens Ready</strong>
+            <span>Avg ETA 22 min · Diet &amp; Allergen Guarded</span>
           </div>
         </div>
       </div>
 
+      {/* Continuous Smooth Food Photography Marquee */}
+      <div className="dish-marquee-viewport">
+        <div className="dish-marquee-track">
+          {[...MARQUEE_DISHES, ...MARQUEE_DISHES].map((item, idx) => (
+            <div key={`${item.title}-${idx}`} className="dish-marquee-card">
+              <img src={item.img} alt={item.title} className="dish-marquee-thumb" />
+              <div className="dish-marquee-info">
+                <strong>{item.title}</strong>
+                <span>{item.meta}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="auth-trust-row">
-        <span>MCP Streamable HTTP (`/mcp`)</span>
+        <span>Streamable HTTP MCP (`/mcp`)</span>
         <span>Zero-Tolerance Allergens</span>
         <span>Live SSE Order Tracker</span>
       </div>
     </div>
   </div>
 );
+
