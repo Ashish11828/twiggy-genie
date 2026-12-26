@@ -4,6 +4,12 @@
 
 **Twiggy Genie** is an end-to-end AI food ordering platform across 6 Indian cities (**Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune**) seeded with **120 restaurants** (`R001`–`R120`) and **3,000 dishes** (`D0001`–`D3000`). Users can order safely from **any MCP-capable assistant** (Claude Desktop, Cursor, MCP Inspector) or directly inside **Genie**, Twiggy's own streaming web agent—backed by deterministic **code-enforced guardrails**.
 
+### Live Deployment (Render)
+- **Genie Web App**: https://twiggy-genie-xxa1.onrender.com
+- **Remote Streamable HTTP MCP Endpoint**: `https://twiggy-genie-xxa1.onrender.com/mcp`
+- **Automated Eval Token Endpoint**: `POST https://twiggy-genie-xxa1.onrender.com/api/eval/token`
+- **Health & Dataset Check**: https://twiggy-genie-xxa1.onrender.com/health
+
 ---
 
 ## Features Delivered
@@ -58,7 +64,7 @@ npm run dev:web  # Vite dev server on :5173 (proxies /api and /mcp to :3000)
 ### 1. Provision a Test Token (`POST /api/eval/token`)
 
 ```bash
-curl -s -X POST http://localhost:3000/api/eval/token \
+curl -s -X POST https://twiggy-genie-xxa1.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{
     "diet": "veg",
@@ -82,7 +88,7 @@ Response:
 }
 ```
 
-Use the returned `token` as `Authorization: Bearer <token>` against `/mcp` (replace `http://localhost:3000` with your deployed Render URL).
+Use the returned `token` as `Authorization: Bearer <token>` against `https://twiggy-genie-xxa1.onrender.com/mcp` (or `http://localhost:3000/mcp` locally).
 
 ### 2. Connect MCP Inspector
 
@@ -90,7 +96,7 @@ Use the returned `token` as `Authorization: Bearer <token>` against `/mcp` (repl
 npx @modelcontextprotocol/inspector
 ```
 - **Transport Type**: `Streamable HTTP`
-- **URL**: `http://localhost:3000/mcp` (or `https://<your-render-app>.onrender.com/mcp`)
+- **URL**: `https://twiggy-genie-xxa1.onrender.com/mcp`
 - **Custom Header**: `Authorization: Bearer <token>`
 
 ### 3. Connect Cursor / Claude Desktop
@@ -100,7 +106,7 @@ Add to `~/.cursor/mcp.json` (or Claude Desktop via `mcp-remote`):
 {
   "mcpServers": {
     "twiggy": {
-      "url": "https://<your-render-app>.onrender.com/mcp",
+      "url": "https://twiggy-genie-xxa1.onrender.com/mcp",
       "headers": {
         "Authorization": "Bearer <YOUR_TOKEN>"
       }
@@ -144,7 +150,7 @@ npm test
 #      Tests  34 passed (34)
 
 # One-command live deployment verifier (works locally or against Render HTTPS):
-BASE_URL=https://<your-app>.onrender.com npm run verify:live -- --chat
+BASE_URL=https://twiggy-genie-xxa1.onrender.com npm run verify:live -- --chat
 ```
 
 ### M6 End-to-End Agent Evals (`npm run eval`)
@@ -154,8 +160,8 @@ Evaluates **30 sample intents** from `data/intents.json` end-to-end (`POST /api/
 npm run eval -- --count 30
 # Or run all 40 intents:
 npm run eval -- --count 40
-# Or run against a live Render deployment:
-EVAL_BASE_URL=https://<your-app>.onrender.com npm run eval -- --count 30
+# Or run against the live Render deployment:
+EVAL_BASE_URL=https://twiggy-genie-xxa1.onrender.com npm run eval -- --count 30
 ```
 
 | Metric | Baseline (v1) | Final — Google Gemini (`gemini-3.5-flash-lite`) |
