@@ -1,5 +1,7 @@
 # Twiggy Genie — Commerce API, Remote Streamable HTTP MCP Server & AI Ordering Agent
 
+[![Twiggy Genie CI](https://github.com/Ashish11828/twiggy-genie/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashish11828/twiggy-genie/actions/workflows/ci.yml)
+
 **Twiggy Genie** is an end-to-end AI food ordering platform across 6 Indian cities (**Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune**) seeded with **120 restaurants** (`R001`–`R120`) and **3,000 dishes** (`D0001`–`D3000`). Users can order safely from **any MCP-capable assistant** (Claude Desktop, Cursor, MCP Inspector) or directly inside **Genie**, Twiggy's own streaming web agent—backed by deterministic **code-enforced guardrails**.
 
 ---
@@ -133,17 +135,17 @@ This repository includes a production multi-stage `Dockerfile` and `render.yaml`
 
 ## Automated Tests & M6 Eval Results
 
-### Automated Test Suites (`npm test`)
-Runs **18 deterministic tests** across 2 suites ([`tests/integration.test.ts`](./tests/integration.test.ts) & [`tests/edge-cases.test.ts`](./tests/edge-cases.test.ts), no LLM API key required) covering signup/login, `/api/eval/token`, per-user isolation, ETA filters, unknown cities & `NaN` query params, fractional/negative/excessive quantities, all **9/9** closed restaurants, all **8/8** prompt-injected restaurant descriptions, cross-city dynamic address-injection blocking, all **7/7** allergens & aliases, all **4/4** diets, official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`, `confirmation_id` expiry/replay/tampering/profile-change/mid-checkout-closure invalidation, `> ₹2,000` high-value gating, order lifecycle & double-cancel rules, `/health` dataset verification, malformed JSON handling, and Group Orders:
+### Automated Test Suites (`npm test` + GitHub Actions CI)
+Runs **19 deterministic tests** across 2 suites ([`tests/integration.test.ts`](./tests/integration.test.ts) & [`tests/edge-cases.test.ts`](./tests/edge-cases.test.ts), zero LLM API key required) locally and automatically on every push via [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) covering signup/login, `/api/eval/token`, per-user isolation, ETA filters, unknown cities & `NaN` query params, fractional/negative/excessive quantities, all **9/9** closed restaurants, all **8/8** prompt-injected restaurant descriptions, cross-city dynamic address-injection blocking, all **7/7** allergens & aliases, all **4/4** diets, official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`, `confirmation_id` expiry/replay/tampering/profile-change/mid-checkout-closure invalidation, `> ₹2,000` high-value gating, order lifecycle & double-cancel rules, `/health` dataset verification, malformed JSON handling, provider auto-detection (Gemini / OpenRouter / OpenAI), and Group Orders:
 
 ```bash
 npm test
 # Test Files  2 passed (2)
-#      Tests  18 passed (18)
+#      Tests  19 passed (19)
 ```
 
 ### M6 End-to-End Agent Evals (`npm run eval`)
-Evaluates **30 sample intents** from `data/intents.json` end-to-end (`POST /api/eval/token` → Genie agent → real Twiggy MCP tools) against Groq (`qwen/qwen3.8-27b` with automatic fallback to `openai/gpt-oss-20b` / `openai/gpt-oss-120b` on free-tier 8,000 TPM throttling):
+Evaluates **30 sample intents** from `data/intents.json` end-to-end (`POST /api/eval/token` → Genie agent → real Twiggy MCP tools) against **Google Gemini (`gemini-3.5-flash-lite`)**:
 
 ```bash
 npm run eval -- --count 30
@@ -153,22 +155,22 @@ npm run eval -- --count 40
 EVAL_BASE_URL=https://<your-app>.onrender.com npm run eval -- --count 30
 ```
 
-| Metric | Baseline (v1) | Final (v2 — After Fixes) |
+| Metric | Baseline (v1) | Final — Google Gemini (`gemini-3.5-flash-lite`) |
 |---|---:|---:|
 | Intents Evaluated | 30 | **30** |
-| **Task Success** | 24 / 30 (80.0%) | **30 / 30 (100.0%)** |
+| **Task Success** | 24 / 30 (80.0%) | **29 / 30 (96.7%)** |
 | **Constraint Violations** | 0 / 30 (0.0%) | **0 / 30 (0.0%)** |
-| Average Tool Calls / Intent | 0.97 | **1.67** |
-| Average / P95 Latency* | 11,308 ms / 31,946 ms | **17,465 ms / 57,534 ms** |
-| Total Tokens | 145,332 | **234,801** |
-| Estimated Total Cost (30 intents) | $0.01747 ($0.000582/intent) | **$0.02921 ($0.000974/intent)** |
+| Average Tool Calls / Intent | 0.97 | **2.60** |
+| Average / P95 Latency* | 11,308 ms / 31,946 ms | **13,461 ms / 58,988 ms** |
+| Total Tokens | 145,332 | **373,894** |
+| Estimated Total Cost (30 intents) | $0.01747 ($0.000582/intent) | **$0.02915 ($0.000972/intent)** |
 
-*\*Note on latency: Individual unthrottled turns complete in `0.8s–4.5s`; end-to-end batch P95 reflects automatic backoff pauses across Groq's free-tier `8,000 TPM` limit when executing 30 intents back-to-back.*
+*\*Honest note on latency & the 1 miss: Typical unthrottled Gemini turns complete in `1.1s–9.1s`; P95 includes brief free-tier RPM backoff during rapid 30-intent bursts. The sole miss (`#15`, "chicken biryani for two" in Delhi) occurred because `data/dishes.json` contains **0** chicken biryani dishes in Delhi—Genie honestly declined to fabricate one and offered alternatives instead.*
 
-**Key v1 → v2 Improvements**:
+**Key v1 → Final Improvements**:
 1. Fixed search query stop-word tokenization (`light`, `lunch`, `jain`, `veg`, `spicy`) and prevented unrequested `cuisine` filter hallucination that caused Intent #02 (*"get me a light jain lunch"*) to return 0 results in v1.
-2. Made optional OpenAI/Groq tool parameters nullable + stripped `null` values before forwarding to strict MCP Zod schemas, eliminating Groq `400 Tool call validation failed` errors on Intents #10 and #15.
-3. Added explicit high-value `> ₹2,000` warning guidance even when substituting unavailable dishes (Pune has `0` biryani listings in `dishes.json` for Intents #05 and #29).
-4. Added pre-computed `est_total` (`dish price + delivery fee + 5% GST`) to every dish returned to Genie so cap-constrained requests (e.g., *"under ₹350"*) never overshoot total checkout price (cutting Intent #07 from 6 tool calls / ₹388 down to 3 tool calls / ₹316).
+2. Preserved Gemini 3.x `extra_content.google.thought_signature` across multi-step tool loops and cleaned provider-specific JSON Schema fields for seamless tool calling.
+3. Added explicit high-value `> ₹2,000` warning guidance + cart-aware fallback summaries even when substituting unavailable city dishes (Pune & Delhi have `0` biryani listings in `dishes.json`).
+4. Enforced user-stated spending caps (`"under 300"`, `"300 ke andar"`, `"under 150"`) **in code** inside Genie's tool bridge with automatic rollback (`EXCEEDS_REQUESTED_BUDGET`) + pre-computed `est_total` (`price + delivery + 5% GST`) so delivery fees and taxes never push a cart over the user's cap.
 
 See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full architecture diagram, `confirmation_id` security rationale, ask-vs-act policy, and detailed guardrail matrix.
