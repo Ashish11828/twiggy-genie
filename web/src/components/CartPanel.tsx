@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Check, Clock, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
 import { api, type CartSummary, type OrderPreview, type OrderRecord } from '../api/client';
-import { DietMark, getCuisineImage, SteamingHandi } from './FoodArt';
+import { ChefCookingScene, DietMark, getCuisineImage } from './FoodArt';
 import { OrderTracker } from './OrderTracker';
 
 interface CartPanelProps {
@@ -113,12 +113,12 @@ export const CartPanel: React.FC<CartPanelProps> = ({
 
             {!cart || cart.empty ? (
               <div className="empty-cart-stage">
-                <SteamingHandi size={78} />
+                <ChefCookingScene size={148} />
                 <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink-primary)', marginTop: 6, marginBottom: 4 }}>
-                  Your Twiggy cart is ready
+                  Chef is warming up the wok
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--ink-muted)', maxWidth: 250, margin: '0 auto' }}>
-                  Ask Genie for a hot meal in English or Hinglish, or tap a craving card to start.
+                  Tell Genie what you’re craving in English or Hinglish, or tap a dish to start.
                 </div>
               </div>
             ) : (

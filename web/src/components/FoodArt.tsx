@@ -221,24 +221,169 @@ export const KulhadChaiArt: React.FC<{ size?: number }> = ({ size = 56 }) => (
 );
 
 /**
- * Animated cooking kadhai / pan loader shown while Genie calls Twiggy MCP tools.
+ * Signature animated Chef Cooking Scene (inspired by Wolt / Deliveroo kinetic kitchen art):
+ * Live chef tossing a sizzling wok over dancing flames, flying spices/veggies in arcs,
+ * bubbling side pot, and curling steam wisps — pure GPU-accelerated SVG + CSS motion.
+ */
+export const ChefCookingScene: React.FC<{ size?: number; compact?: boolean; className?: string }> = ({
+  size = 180,
+  compact = false,
+  className = '',
+}) => (
+  <svg
+    width={size}
+    height={Math.round(size * 0.78)}
+    viewBox="0 0 240 188"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={`chef-scene-svg ${compact ? 'chef-compact' : ''} ${className}`}
+    aria-hidden="true"
+  >
+    <defs>
+      <radialGradient id="hearthGlowGrad" cx="50%" cy="60%" r="50%">
+        <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.45" />
+        <stop offset="55%" stopColor="#7C3AED" stopOpacity="0.18" />
+        <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="chefApronGrad" x1="72" y1="90" x2="132" y2="150" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#7C3AED" />
+        <stop offset="1" stopColor="#059669" />
+      </linearGradient>
+      <linearGradient id="wokGrad" x1="126" y1="108" x2="206" y2="146" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#3B2F4A" />
+        <stop offset="1" stopColor="#18122B" />
+      </linearGradient>
+    </defs>
+
+    {/* Warm pulsing kitchen hearth halo */}
+    <ellipse cx="145" cy="116" rx="88" ry="62" fill="url(#hearthGlowGrad)" className="chef-hearth-glow" />
+
+    {/* Kitchen counter / stove top */}
+    <rect x="20" y="156" width="204" height="12" rx="6" fill="#2E1065" fillOpacity="0.82" />
+    <rect x="132" y="150" width="76" height="7" rx="3.5" fill="#4C1D95" />
+
+    {/* Bubbling side spice pot (left) */}
+    <g className="side-pot-group">
+      <path className="steam-wisp steam-2" d="M48 112 C44 102 52 95 48 86" stroke="#A7F3D0" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M30 124 H68 L64 152 C63 155 58 156 49 156 C40 156 35 155 34 152 Z" fill="#059669" stroke="#064E3B" strokeWidth="2" />
+      <rect x="26" y="120" width="46" height="6" rx="3" fill="#10B981" stroke="#064E3B" strokeWidth="1.8" />
+      <circle cx="44" cy="116" r="2.6" fill="#6EE7B7" className="toss-item toss-1" />
+      <circle cx="54" cy="115" r="2.1" fill="#FDE68A" className="toss-item toss-3" />
+    </g>
+
+    {/* Animated Chef Character */}
+    <g className="chef-body-group">
+      {/* Torso & coat */}
+      <path
+        d="M72 156 V106 C72 92 84 84 100 84 C116 84 128 92 128 106 V156 Z"
+        fill="#FFFFFF"
+        stroke="#2E1065"
+        strokeWidth="2.2"
+      />
+      {/* Purple-emerald chef apron */}
+      <path
+        d="M84 106 H116 L120 156 H80 Z"
+        fill="url(#chefApronGrad)"
+      />
+      {/* Neckerchief */}
+      <path d="M88 86 L100 97 L112 86 Z" fill="#10B981" />
+
+      {/* Bobbing Head & Toque Hat */}
+      <g className="chef-head-group">
+        {/* Neck & Face */}
+        <circle cx="100" cy="67" r="18" fill="#F2B88A" stroke="#2E1065" strokeWidth="2" />
+        {/* Happy focused eyes & smile */}
+        <circle cx="95" cy="65" r="2" fill="#18122B" />
+        <circle cx="107" cy="65" r="2" fill="#18122B" />
+        <path d="M96 73 Q102 78 108 73" stroke="#18122B" strokeWidth="2" strokeLinecap="round" fill="none" />
+        {/* Warm cheeks */}
+        <circle cx="90" cy="70" r="2.8" fill="#F472B6" opacity="0.35" />
+        <circle cx="112" cy="70" r="2.8" fill="#F472B6" opacity="0.35" />
+        {/* Iconic tall white Chef Toque Hat */}
+        <path
+          d="M82 52 C74 44 79 30 90 31 C93 21 108 21 111 31 C122 30 127 44 118 52 Z"
+          fill="#FFFFFF"
+          stroke="#2E1065"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <rect x="82" y="48" width="36" height="8" rx="3" fill="#EDE9FE" stroke="#2E1065" strokeWidth="2" />
+      </g>
+
+      {/* Animated stirring/tossing arm + wok */}
+      <g className="chef-arm-wok-group">
+        {/* Chef forearm gripping handle */}
+        <path d="M118 108 C126 116 132 120 140 120" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
+        <path d="M118 108 C126 116 132 120 140 120" stroke="#2E1065" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="141" cy="120" r="5.5" fill="#F2B88A" stroke="#2E1065" strokeWidth="1.8" />
+
+        {/* Wok handle */}
+        <line x1="136" y1="120" x2="152" y2="122" stroke="#18122B" strokeWidth="5" strokeLinecap="round" />
+
+        {/* Sizzling Wok / Kadhai */}
+        <path
+          d="M145 118 C147 139 160 146 177 146 C194 146 207 139 209 118 Z"
+          fill="url(#wokGrad)"
+          stroke="#0F172A"
+          strokeWidth="2.2"
+        />
+        <path d="M144 118 H210" stroke="#A78BFA" strokeWidth="2.4" strokeLinecap="round" />
+        {/* Golden curry/rice glow inside wok */}
+        <ellipse cx="177" cy="118" rx="28" ry="5" fill="#F59E0B" />
+      </g>
+    </g>
+
+    {/* Flying Tossed Ingredients in Parabolic Arcs */}
+    <g className="chef-tossed-ingredients">
+      {/* Paneer cube */}
+      <rect x="160" y="96" width="9" height="9" rx="2.5" fill="#FBBF24" stroke="#92400E" strokeWidth="1.4" className="wok-fly fly-1" />
+      {/* Fresh green herb / bell pepper */}
+      <circle cx="177" cy="90" r="5" fill="#10B981" stroke="#065F46" strokeWidth="1.4" className="wok-fly fly-2" />
+      {/* Red chili / tomato */}
+      <circle cx="192" cy="96" r="4.5" fill="#EF4444" stroke="#991B1B" strokeWidth="1.4" className="wok-fly fly-3" />
+      {/* Saffron / masala spark */}
+      <path d="M170 76 L172 80 L176 82 L172 84 L170 88 L168 84 L164 82 L168 80 Z" fill="#FDE68A" className="wok-fly fly-4" />
+      <circle cx="185" cy="80" r="2.6" fill="#C4B5FD" className="wok-fly fly-2" />
+    </g>
+
+    {/* Rising Aromatic Steam Plumes */}
+    <g>
+      <path className="steam-wisp steam-1" d="M161 98 C155 82 167 70 161 52" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+      <path className="steam-wisp steam-2" d="M177 94 C171 76 184 64 177 44" stroke="#6EE7B7" strokeWidth="3" strokeLinecap="round" />
+      <path className="steam-wisp steam-3" d="M193 98 C187 82 199 70 193 54" stroke="#DDD6FE" strokeWidth="2.6" strokeLinecap="round" />
+    </g>
+
+    {/* Dancing Gas Stove Flames Under Wok */}
+    <g className="stove-flames">
+      <path
+        className="flame-lick flame-1"
+        d="M158 150 C155 143 160 138 162 135 C165 139 167 144 164 150 Z"
+        fill="#F97316"
+      />
+      <path
+        className="flame-lick flame-2"
+        d="M172 150 C168 140 175 132 177 128 C181 133 184 141 180 150 Z"
+        fill="#FBBF24"
+      />
+      <path
+        className="flame-lick flame-3"
+        d="M188 150 C186 143 190 138 192 135 C195 139 197 144 194 150 Z"
+        fill="#F97316"
+      />
+      {/* Blue/emerald hot gas burner core */}
+      <ellipse cx="177" cy="149" rx="18" ry="2.5" fill="#34D399" opacity="0.85" />
+    </g>
+  </svg>
+);
+
+/**
+ * Animated Chef Cooking Loader shown while Genie searches kitchens and prepares orders.
  */
 export const CookingLoader: React.FC<{ label?: string }> = ({
-  label = 'Genie is checking live kitchens & guardrails…',
+  label = 'Chef Genie is cooking up safe picks from live kitchens…',
 }) => (
   <div className="cooking-loader" role="status" aria-live="polite">
-    <svg width="34" height="34" viewBox="0 0 48 48" fill="none" className="cooking-svg" aria-hidden="true">
-      <path className="steam-wisp steam-1" d="M18 18 C16 14 20 11 18 7" stroke="#D94E28" strokeWidth="2.2" strokeLinecap="round" />
-      <path className="steam-wisp steam-2" d="M25 16 C23 12 27 9 25 5" stroke="#E07A2F" strokeWidth="2.2" strokeLinecap="round" />
-      <path className="steam-wisp steam-3" d="M32 18 C30 14 34 11 32 7" stroke="#D94E28" strokeWidth="2.2" strokeLinecap="round" />
-      {/* Tossed spice/ingredient dots */}
-      <circle cx="20" cy="23" r="2.2" fill="#1D7A4C" className="toss-item toss-1" />
-      <circle cx="27" cy="21" r="2.5" fill="#F0943E" className="toss-item toss-2" />
-      <circle cx="31" cy="24" r="2" fill="#D94E28" className="toss-item toss-3" />
-      {/* Kadhai bowl + handles */}
-      <path d="M9 27 C9 37 16 41 24 41 C32 41 39 37 39 27 Z" fill="#C94521" stroke="#7E2710" strokeWidth="2" />
-      <path d="M5 27 H11 M37 27 H43" stroke="#7E2710" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
+    <ChefCookingScene size={66} compact />
     <span className="cooking-loader-text">{label}</span>
   </div>
 );
@@ -395,10 +540,10 @@ export const AuthCulinaryShowcase: React.FC = () => (
           <path className="steam-wisp steam-2" d="M104 76 C97 54, 112 36, 104 12" stroke="#FFF6E8" strokeWidth="3.2" strokeLinecap="round" opacity="0.72" />
           <path className="steam-wisp steam-3" d="M130 70 C124 52, 138 38, 130 18" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.58" />
         </svg>
-        <div className="feast-floating-pill">
-          <SteamingHandi size={32} />
+        <div className="feast-floating-pill feast-chef-pill">
+          <ChefCookingScene size={82} compact />
           <div>
-            <strong>Live Kitchens Ready</strong>
+            <strong>Chefs Cooking Live Now</strong>
             <span>Avg ETA 22 min · Diet &amp; Allergen Protected</span>
           </div>
         </div>
@@ -482,9 +627,9 @@ export const DishMarqueeStrip: React.FC<{ onPick?: (prompt: string) => void }> =
 };
 
 /**
- * Full-viewport animated culinary background:
- * Flowing warm saffron/terracotta gradient waves + floating real food photo medallions
- * + vibrant illustrated spice & steam particles (active immediately at t=0 via negative delays).
+ * Full-viewport animated culinary background (Wolt/Deliveroo-inspired kinetic kitchen):
+ * Flowing Emerald Green & Royal Purple waves + floating food photo medallions
+ * + live animated Chef tossing a wok over dancing flames!
  */
 export const CulinaryAmbientBackdrop: React.FC = () => (
   <div className="ambient-culinary-bg" aria-hidden="true">
@@ -494,6 +639,14 @@ export const CulinaryAmbientBackdrop: React.FC = () => (
     <div className="ambient-orb ambient-orb-3" />
 
     <div className="ambient-drift-layer">
+      {/* Live animated Chef cooking in the background canvas */}
+      <div className="bg-live-chef bg-chef-left">
+        <ChefCookingScene size={196} />
+      </div>
+      <div className="bg-live-chef bg-chef-right">
+        <ChefCookingScene size={168} />
+      </div>
+
       {/* Real circular floating food photo medallions — clearly visible in motion at t=0 */}
       <div className="bg-food-medallion med-1">
         <img src="/images/dish-biryani.jpg" alt="" />
@@ -530,6 +683,7 @@ export const CulinaryAmbientBackdrop: React.FC = () => (
     </div>
   </div>
 );
+
 
 
 

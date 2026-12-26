@@ -2423,6 +2423,190 @@ a:focus-visible {
   animation: toastSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* =========================================================================
+   Kinetic Chef Cooking Choreography (Wolt / Deliveroo-Inspired Kitchen Motion)
+   ========================================================================= */
+
+@keyframes chefBob {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  45% {
+    transform: translateY(-2.5px) rotate(-2deg);
+  }
+  75% {
+    transform: translateY(1px) rotate(1.5deg);
+  }
+}
+
+@keyframes chefWokToss {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  30% {
+    transform: rotate(-8deg) translateY(-4px);
+  }
+  55% {
+    transform: rotate(4deg) translateY(1px);
+  }
+  80% {
+    transform: rotate(-3deg) translateY(-1.5px);
+  }
+}
+
+@keyframes wokFlyArc {
+  0% {
+    transform: translate3d(0px, 10px, 0) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(4px, -22px, 0) rotate(110deg) scale(1.12);
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-3px, 12px, 0) rotate(220deg) scale(0.78);
+    opacity: 0;
+  }
+}
+
+@keyframes flameDance {
+  0%,
+  100% {
+    transform: scaleY(0.92) scaleX(1);
+    opacity: 0.9;
+  }
+  35% {
+    transform: scaleY(1.22) scaleX(0.92);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleY(0.82) scaleX(1.08);
+    opacity: 0.85;
+  }
+}
+
+@keyframes hearthPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.chef-scene-svg {
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.chef-hearth-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hearthPulse 2.2s ease-in-out infinite;
+}
+
+.chef-head-group {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: chefBob 1.5s ease-in-out infinite;
+}
+
+.chef-arm-wok-group {
+  transform-box: fill-box;
+  transform-origin: 18% 55%;
+  animation: chefWokToss 1.5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.wok-fly {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wokFlyArc 1.5s ease-in-out infinite;
+}
+
+.fly-1 {
+  animation-delay: 0s;
+}
+
+.fly-2 {
+  animation-delay: 0.25s;
+}
+
+.fly-3 {
+  animation-delay: 0.55s;
+}
+
+.fly-4 {
+  animation-delay: 0.85s;
+}
+
+.flame-lick {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: flameDance 0.55s ease-in-out infinite;
+}
+
+.flame-2 {
+  animation-duration: 0.45s;
+  animation-delay: 0.14s;
+}
+
+.flame-3 {
+  animation-duration: 0.62s;
+  animation-delay: 0.28s;
+}
+
+.welcome-hero-visual .welcome-chef-badge {
+  width: 126px;
+  height: 102px;
+  border-radius: 20px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 14px 30px rgba(24, 12, 48, 0.28);
+  animation: none;
+}
+
+.feast-chef-pill {
+  padding: 6px 14px 6px 8px;
+}
+
+/* Live Chef Cooking in the Green & Purple Background Canvas */
+.bg-live-chef {
+  position: absolute;
+  opacity: 0.78;
+  filter: drop-shadow(0 12px 28px rgba(15, 23, 42, 0.28));
+  pointer-events: none;
+}
+
+.bg-chef-left {
+  left: 1.2%;
+  bottom: 3%;
+}
+
+.bg-chef-right {
+  right: 1.5%;
+  top: 10%;
+  transform: scaleX(-1);
+  opacity: 0.58;
+}
+
+@media (max-width: 960px) {
+  .bg-chef-right {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .steam-wisp,
   .toss-item,
@@ -2443,10 +2627,16 @@ a:focus-visible {
   .ambient-orb,
   .bg-food-medallion,
   .ambient-motif,
-  .hf-toast {
+  .hf-toast,
+  .chef-hearth-glow,
+  .chef-head-group,
+  .chef-arm-wok-group,
+  .wok-fly,
+  .flame-lick {
     animation: none !important;
   }
 }
+
 
 
 

@@ -27,11 +27,11 @@ import {
 import { MarkdownText } from './MarkdownText';
 import { OrderTracker } from './OrderTracker';
 import {
+  ChefCookingScene,
   CookingLoader,
   CUISINE_CARDS,
   DishMarqueeStrip,
   getCuisineImage,
-  SteamingHandi,
   TwiggyLogo,
 } from './FoodArt';
 
@@ -351,8 +351,8 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                       </div>
                     )}
                   </div>
-                  <div className="welcome-hero-art">
-                    <SteamingHandi size={68} />
+                  <div className="welcome-hero-art welcome-chef-badge">
+                    <ChefCookingScene size={118} />
                   </div>
                 </div>
               </div>
