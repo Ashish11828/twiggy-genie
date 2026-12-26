@@ -13,7 +13,7 @@ import {
 import { AuthModal } from './components/AuthModal';
 import { CartPanel } from './components/CartPanel';
 import { ChatPanel } from './components/ChatPanel';
-import { CulinaryAmbientBackdrop } from './components/FoodArt';
+import { CulinaryAmbientBackdrop, TwiggyLogo } from './components/FoodArt';
 import {
   GroupOrderModal,
   McpSetupModal,
@@ -38,6 +38,28 @@ export const App: React.FC = () => {
   const [showRestaurants, setShowRestaurants] = useState(false);
   const [showMcp, setShowMcp] = useState(false);
   const [showGroup, setShowGroup] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const notify = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((curr) => (curr === msg ? null : curr));
+    }, 3200);
+  };
+
+  // Human-factors ergonomics: Esc closes any open modal or drawer immediately
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowProfile(false);
+        setShowRestaurants(false);
+        setShowMcp(false);
+        setShowGroup(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const loadUserData = async () => {
     const [cartRes, ordRes, sugRes] = await Promise.all([
@@ -134,10 +156,13 @@ export const App: React.FC = () => {
       <CulinaryAmbientBackdrop />
       <header className="topbar">
         <div className="brand-group">
-          <div className="brand-mark">T</div>
+          <TwiggyLogo size={40} />
           <div>
             <h1 className="brand-title">Twiggy Genie</h1>
-            <div className="brand-sub">Fresh Indian Food · 6 Cities</div>
+            <div className="brand-sub">
+              <span className="status-live-dot" aria-hidden="true" />
+              Fresh Indian Food · 6 Cities
+            </div>
           </div>
         </div>
 
@@ -158,7 +183,7 @@ export const App: React.FC = () => {
             <button className="btn btn-sm" onClick={() => setShowMcp(true)} title="Connect external AI assistants">
               <Sparkles size={14} /> Connect AI
             </button>
-            <button className="btn btn-sm" onClick={handleLogout} title="Sign out">
+            <button className="btn btn-sm" onClick={handleLogout} title="Sign out" aria-label="Sign out">
               <LogOut size={14} />
             </button>
           </div>
@@ -171,6 +196,7 @@ export const App: React.FC = () => {
           user={null}
           onSuccess={(loggedInUser) => {
             setUser(loggedInUser);
+            notify(`Welcome back, ${loggedInUser.name.split(' ')[0]}!`);
             void loadUserData();
           }}
         />
@@ -181,7 +207,10 @@ export const App: React.FC = () => {
             suggestions={suggestions}
             ordersById={ordersById}
             onCartUpdate={setCart}
-            onOrderPlaced={handleOrderUpsert}
+            onOrderPlaced={(order) => {
+              handleOrderUpsert(order);
+              notify(`Order placed at ${order.restaurant_name} — live tracking started!`);
+            }}
             onOrderUpdated={handleOrderUpsert}
             onOpenProfile={() => setShowProfile(true)}
           />
@@ -189,7 +218,10 @@ export const App: React.FC = () => {
             cart={cart}
             orders={orders}
             onCartChange={setCart}
-            onOrderPlaced={handleOrderUpsert}
+            onOrderPlaced={(order) => {
+              handleOrderUpsert(order);
+              notify(`Order placed at ${order.restaurant_name}!`);
+            }}
             onOrderUpdated={handleOrderUpsert}
           />
         </main>
@@ -202,6 +234,7 @@ export const App: React.FC = () => {
           onSuccess={(updated) => {
             setUser(updated);
             setShowProfile(false);
+            notify(`Profile updated · ${updated.diet.toUpperCase()} in ${updated.city}`);
             void loadUserData();
           }}
           onClose={() => setShowProfile(false)}
@@ -211,7 +244,10 @@ export const App: React.FC = () => {
       {user && showRestaurants && (
         <RestaurantDrawer
           user={user}
-          onCartUpdate={setCart}
+          onCartUpdate={(nextCart) => {
+            setCart(nextCart);
+            notify('Cart updated!');
+          }}
           onClose={() => setShowRestaurants(false)}
         />
       )}
@@ -219,12 +255,21 @@ export const App: React.FC = () => {
       {user && showGroup && (
         <GroupOrderModal
           user={user}
-          onCartUpdate={setCart}
+          onCartUpdate={(nextCart) => {
+            setCart(nextCart);
+            notify('Group order items synced to cart!');
+          }}
           onClose={() => setShowGroup(false)}
         />
       )}
 
       {user && showMcp && <McpSetupModal onClose={() => setShowMcp(false)} />}
+
+      {toast && (
+        <div className="hf-toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
     </div>
   );
 };

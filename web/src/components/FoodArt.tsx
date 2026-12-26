@@ -1,6 +1,64 @@
 import React from 'react';
 
 /**
+ * Bespoke Twiggy Genie brand emblem:
+ * Royal purple-to-emerald badge with serving cloche, fresh "Twiggy" leaf sprig,
+ * sparkle star, and gently animated rising genie steam.
+ */
+export const TwiggyLogo: React.FC<{ size?: number; className?: string }> = ({
+  size = 40,
+  className = '',
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 64 64"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={`twiggy-logo-svg ${className}`}
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="tgLogoBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#7C3AED" />
+        <stop offset="0.58" stopColor="#5B21B6" />
+        <stop offset="1" stopColor="#059669" />
+      </linearGradient>
+      <linearGradient id="tgLogoLeaf" x1="36" y1="10" x2="52" y2="24" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#6EE7B7" />
+        <stop offset="1" stopColor="#10B981" />
+      </linearGradient>
+    </defs>
+    <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#tgLogoBg)" />
+    <path
+      className="steam-wisp steam-1"
+      d="M27 25 C25 20 30 17 28 12"
+      stroke="#EDE9FE"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    />
+    <path
+      className="steam-wisp steam-2"
+      d="M35 23 C33 18 38 15 36 10"
+      stroke="#A7F3D0"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    />
+    <path d="M40 24 C45 16 52 15 53 19 C54 24 47 28 40 24 Z" fill="url(#tgLogoLeaf)" />
+    <path d="M16 39 C16 29.5 23.2 24 32 24 C40.8 24 48 29.5 48 39 Z" fill="#FFFFFF" fillOpacity="0.96" />
+    <rect x="13" y="39.5" width="38" height="4.5" rx="2.25" fill="#6EE7B7" />
+    <path
+      d="M19 45.5 H45 L42.5 51 C41.5 53 39.5 54 37.2 54 H26.8 C24.5 54 22.5 53 21.5 51 Z"
+      fill="#DDD6FE"
+    />
+    <path
+      d="M19 19 L20.4 22 L23.4 23.4 L20.4 24.8 L19 27.8 L17.6 24.8 L14.6 23.4 L17.6 22 Z"
+      fill="#6EE7B7"
+    />
+  </svg>
+);
+
+/**
  * Authentic FSSAI-style Indian dietary indicator (green veg, amber egg, crimson non-veg).
  */
 export const DietMark: React.FC<{ vegType?: 'veg' | 'egg' | 'nonveg' | string; jain?: boolean }> = ({

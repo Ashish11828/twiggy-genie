@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldAlert, User as UserIcon, X } from 'lucide-react';
 import { api, setStoredToken, type User } from '../api/client';
-import { AuthCulinaryShowcase } from './FoodArt';
+import { AuthCulinaryShowcase, TwiggyLogo } from './FoodArt';
 
 const CITIES = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'];
 const ALLERGENS = ['peanut', 'dairy', 'egg', 'gluten', 'shellfish', 'soy', 'tree_nut'];
@@ -73,10 +73,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, user, onSuccess, onC
   const formCard = (
     <div className={`modal-card ${mode === 'auth' ? 'auth-form-card' : ''}`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div className="brand-mark" style={{ width: 34, height: 34, fontSize: 18 }}>
-            {mode === 'profile' ? <UserIcon size={16} /> : 'T'}
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+          {mode === 'profile' ? (
+            <div className="brand-mark" style={{ width: 38, height: 38 }}>
+              <UserIcon size={18} />
+            </div>
+          ) : (
+            <TwiggyLogo size={42} />
+          )}
           <div>
             <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 21 }}>
               {mode === 'profile' ? 'Dietary & Delivery Profile' : 'Welcome to Twiggy Genie'}

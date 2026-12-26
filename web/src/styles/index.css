@@ -2317,6 +2317,112 @@ body {
   background: rgba(16, 185, 129, 0.55);
 }
 
+/* =========================================================================
+   Human Factors & Ergonomics Design (Accessibility, Fitts's Law, Feedback)
+   ========================================================================= */
+
+/* Crisp WCAG AAA keyboard focus rings */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2.5px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+/* Bespoke Twiggy Logo & Live Status Indicator */
+.twiggy-logo-svg {
+  flex-shrink: 0;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(91, 33, 182, 0.28);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.twiggy-logo-svg:hover {
+  transform: scale(1.05) rotate(-2deg);
+}
+
+.genie-avatar-logo {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.brand-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  flex-shrink: 0;
+}
+
+/* Fitts's Law: Comfortable touch & pointer targets */
+.btn {
+  min-height: 38px;
+}
+
+.btn-sm {
+  min-height: 32px;
+}
+
+.btn-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.qty-control button {
+  width: 30px;
+  height: 30px;
+}
+
+.composer-input {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Ergonomic Typography & Reading Comfort */
+.msg-bubble {
+  font-size: 14.5px;
+  line-height: 1.62;
+  max-width: 68ch;
+}
+
+/* Non-intrusive System Feedback Toast (Nielsen Heuristic #1) */
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.hf-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 90;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2e1065 0%, #065f46 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 14px 32px rgba(24, 12, 48, 0.34);
+  animation: toastSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .steam-wisp,
   .toss-item,
@@ -2336,10 +2442,12 @@ body {
   .ambient-wave-bg,
   .ambient-orb,
   .bg-food-medallion,
-  .ambient-motif {
+  .ambient-motif,
+  .hf-toast {
     animation: none !important;
   }
 }
+
 
 
 

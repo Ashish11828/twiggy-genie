@@ -32,6 +32,7 @@ import {
   DishMarqueeStrip,
   getCuisineImage,
   SteamingHandi,
+  TwiggyLogo,
 } from './FoodArt';
 
 export interface ChatUiMessage {
@@ -78,12 +79,30 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
+
+  // Human-factors shortcut: press '/' anywhere to focus Genie input
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA' &&
+        document.activeElement?.tagName !== 'SELECT'
+      ) {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const speakText = (text: string) => {
     if (!speakReplies || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -507,7 +526,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
               <div className={msg.role === 'assistant' ? 'assistant-bubble-wrap' : undefined}>
                 {msg.role === 'assistant' && (
-                  <div className="genie-avatar" aria-hidden="true">G</div>
+                  <div className="genie-avatar-logo" aria-hidden="true">
+                    <TwiggyLogo size={32} />
+                  </div>
                 )}
                 <div className="msg-bubble">
                   {msg.role === 'assistant' ? (
@@ -577,11 +598,13 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           }}
         >
           <input
+            ref={inputRef}
             id="genie-chat-input"
             className="composer-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask Genie in English or Hinglish… e.g. 'spicy veg under 300 in 30 mins'"
+            placeholder="Press / to ask Genie… e.g. 'spicy veg under 300 in 30 mins'"
+            aria-label="Ask Genie what you would like to order"
             disabled={streaming}
           />
           <button

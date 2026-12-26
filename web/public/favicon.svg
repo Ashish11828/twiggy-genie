@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tgBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7C3AED"/>
+      <stop offset="0.58" stop-color="#5B21B6"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="tgLeaf" x1="36" y1="10" x2="52" y2="24" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6EE7B7"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#tgBg)"/>
+  <!-- Rising genie steam curl -->
+  <path d="M27 25 C25 20 30 17 28 12" stroke="#EDE9FE" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M35 23 C33 18 38 15 36 10" stroke="#A7F3D0" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Fresh Twiggy leaf accent -->
+  <path d="M40 24 C45 16 52 15 53 19 C54 24 47 28 40 24 Z" fill="url(#tgLeaf)"/>
+  <!-- Cloche dome / warm serving bowl -->
+  <path d="M16 39 C16 29.5 23.2 24 32 24 C40.8 24 48 29.5 48 39 Z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <rect x="13" y="39.5" width="38" height="4.5" rx="2.25" fill="#6EE7B7"/>
+  <!-- Serving handi base -->
+  <path d="M19 45.5 H45 L42.5 51 C41.5 53 39.5 54 37.2 54 H26.8 C24.5 54 22.5 53 21.5 51 Z" fill="#DDD6FE"/>
+  <!-- Sparkle star -->
+  <path d="M19 19 L20.4 22 L23.4 23.4 L20.4 24.8 L19 27.8 L17.6 24.8 L14.6 23.4 L17.6 22 Z" fill="#6EE7B7"/>
+</svg>
