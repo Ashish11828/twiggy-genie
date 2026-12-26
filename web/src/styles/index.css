@@ -1,31 +1,31 @@
 :root {
-  --bg-page: #faf6f0;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f4ede3;
-  --bg-warm: #fff8f1;
-  --border-subtle: #e7ddd0;
-  --border-strong: #d4c5b2;
+  --bg-page: #f3effc;
+  --bg-surface: rgba(255, 255, 255, 0.9);
+  --bg-subtle: #ede7f9;
+  --bg-warm: #ecfdf5;
+  --border-subtle: rgba(124, 58, 237, 0.16);
+  --border-strong: rgba(16, 185, 129, 0.35);
 
-  --ink-primary: #1f1915;
-  --ink-secondary: #5c5047;
-  --ink-muted: #8a7c70;
+  --ink-primary: #18122b;
+  --ink-secondary: #433860;
+  --ink-muted: #6c618a;
 
-  --accent: #d94e28;
-  --accent-hover: #bf3f1d;
-  --accent-soft: #fdebe5;
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+  --accent-soft: #ede9fe;
 
-  --veg-green: #1d7a4c;
-  --veg-soft: #e6f5ed;
-  --nonveg-red: #b83227;
-  --nonveg-soft: #fceae8;
-  --warn-amber: #b86b11;
-  --warn-soft: #fef3e2;
+  --veg-green: #059669;
+  --veg-soft: #d1fae5;
+  --nonveg-red: #dc2626;
+  --nonveg-soft: #fee2e2;
+  --warn-amber: #b45309;
+  --warn-soft: #fef3c7;
 
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
-  --shadow-sm: 0 1px 2px rgba(31, 25, 21, 0.05);
-  --shadow-md: 0 8px 24px rgba(31, 25, 21, 0.07);
+  --shadow-sm: 0 2px 6px rgba(46, 16, 101, 0.07);
+  --shadow-md: 0 12px 28px rgba(46, 16, 101, 0.12);
   --font-serif: 'Fraunces', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -1777,15 +1777,32 @@ textarea {
    Full-Viewport Animated Culinary Background & Frosted Warm Surfaces
    ========================================================================= */
 
+body {
+  background: transparent;
+}
+
 .app-shell {
   position: relative;
-  isolation: isolate;
+  z-index: 1;
+}
+
+.topbar,
+.workspace,
+.auth-split-shell {
+  position: relative;
+  z-index: 2;
+}
+
+.brand-mark {
+  background: linear-gradient(135deg, #7c3aed 0%, #059669 100%);
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.32);
 }
 
 .topbar {
-  background: rgba(255, 252, 248, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(124, 58, 237, 0.16);
 }
 
 .chat-pane {
@@ -1793,13 +1810,18 @@ textarea {
 }
 
 .profile-strip {
-  background: rgba(255, 248, 241, 0.78);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(12px);
 }
 
 .sidebar {
-  background: rgba(255, 253, 250, 0.88);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px);
+}
+
+.composer-wrap {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px);
 }
 
 .auth-split-shell {
@@ -1807,19 +1829,104 @@ textarea {
 }
 
 .auth-showcase {
-  background:
-    radial-gradient(circle at 18% 20%, rgba(253, 231, 220, 0.72) 0%, transparent 50%),
-    radial-gradient(circle at 82% 82%, rgba(248, 229, 204, 0.7) 0%, transparent 55%),
-    rgba(255, 250, 244, 0.62);
+  background: rgba(24, 16, 46, 0.28);
+  backdrop-filter: blur(4px);
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.auth-kicker {
+  color: #6ee7b7;
+}
+
+.auth-hero-title {
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(24, 12, 48, 0.35);
+}
+
+.auth-hero-copy {
+  color: rgba(245, 243, 255, 0.92);
+}
+
+.auth-trust-row {
+  color: #ecfdf5;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.auth-form-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 22px 50px rgba(24, 12, 48, 0.28);
+}
+
+.section-eyebrow {
+  color: #ecfdf5;
+  text-shadow: 0 1px 8px rgba(24, 12, 48, 0.35);
+}
+
+.prompt-chip {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(124, 58, 237, 0.22);
+}
+
+.prompt-chip:hover {
+  background: #ecfdf5;
+  border-color: #059669;
+  color: #065f46;
+}
+
+.dish-marquee-track {
+  animation: dishMarquee 15s linear infinite;
+}
+
+.dish-marquee-btn {
+  cursor: pointer;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.92);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dish-marquee-btn:hover {
+  transform: translateY(-3px);
+  border-color: #10b981;
+  box-shadow: 0 12px 24px rgba(16, 185, 129, 0.28);
 }
 
 .ambient-culinary-bg {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(145deg, #fbf6ef 0%, #f6ecdf 52%, #faf4eb 100%);
+  background: #2e1065;
+}
+
+@keyframes warmWaveShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Vivid Animated Emerald Green & Royal Purple Flowing Background */
+.ambient-wave-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    #4c1d95 0%,
+    #7c3aed 26%,
+    #0f766e 52%,
+    #10b981 76%,
+    #6d28d9 100%
+  );
+  background-size: 300% 300%;
+  animation: warmWaveShift 12s ease-in-out infinite;
 }
 
 @keyframes orbDriftA {
@@ -1828,10 +1935,10 @@ textarea {
     transform: translate3d(0, 0, 0) scale(1);
   }
   33% {
-    transform: translate3d(5vw, 4vh, 0) scale(1.1);
+    transform: translate3d(8vw, 6vh, 0) scale(1.18);
   }
   66% {
-    transform: translate3d(-3vw, 7vh, 0) scale(0.95);
+    transform: translate3d(-5vw, 9vh, 0) scale(0.9);
   }
 }
 
@@ -1841,73 +1948,80 @@ textarea {
     transform: translate3d(0, 0, 0) scale(1);
   }
   40% {
-    transform: translate3d(-6vw, -5vh, 0) scale(1.12);
+    transform: translate3d(-8vw, -7vh, 0) scale(1.2);
   }
   75% {
-    transform: translate3d(4vw, -2vh, 0) scale(0.94);
+    transform: translate3d(6vw, -3vh, 0) scale(0.9);
+  }
+}
+
+@keyframes medallionDrift {
+  0% {
+    transform: translate3d(0px, 28px, 0) rotate(-7deg) scale(0.96);
+  }
+  25% {
+    transform: translate3d(30px, -20px, 0) rotate(6deg) scale(1.06);
+  }
+  50% {
+    transform: translate3d(10px, -54px, 0) rotate(-4deg) scale(1);
+  }
+  75% {
+    transform: translate3d(-26px, -16px, 0) rotate(7deg) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0px, 28px, 0) rotate(-7deg) scale(0.96);
   }
 }
 
 @keyframes motifFloat {
-  0% {
-    transform: translate3d(0, 18px, 0) rotate(-6deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.13;
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) rotate(-6deg);
   }
   50% {
-    transform: translate3d(18px, -22px, 0) rotate(6deg);
-    opacity: 0.16;
-  }
-  85% {
-    opacity: 0.12;
-  }
-  100% {
-    transform: translate3d(-8px, -62px, 0) rotate(-4deg);
-    opacity: 0;
+    transform: translate3d(22px, -32px, 0) rotate(7deg);
   }
 }
 
 .ambient-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(68px);
-  opacity: 0.55;
+  filter: blur(54px);
+  opacity: 0.78;
   will-change: transform;
 }
 
 .ambient-orb-1 {
-  width: 44vw;
-  height: 44vw;
-  max-width: 560px;
-  max-height: 560px;
-  top: -12%;
+  width: 46vw;
+  height: 46vw;
+  max-width: 600px;
+  max-height: 600px;
+  top: -14%;
   left: -8%;
-  background: radial-gradient(circle, rgba(240, 134, 80, 0.34) 0%, rgba(240, 134, 80, 0) 70%);
-  animation: orbDriftA 22s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.72) 0%, rgba(168, 85, 247, 0) 70%);
+  animation: orbDriftA 11s ease-in-out infinite;
 }
 
 .ambient-orb-2 {
-  width: 42vw;
-  height: 42vw;
-  max-width: 540px;
-  max-height: 540px;
-  bottom: -14%;
+  width: 46vw;
+  height: 46vw;
+  max-width: 580px;
+  max-height: 580px;
+  bottom: -16%;
   right: -6%;
-  background: radial-gradient(circle, rgba(244, 186, 78, 0.34) 0%, rgba(244, 186, 78, 0) 70%);
-  animation: orbDriftB 26s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.72) 0%, rgba(52, 211, 153, 0) 70%);
+  animation: orbDriftB 13s ease-in-out infinite;
 }
 
 .ambient-orb-3 {
-  width: 34vw;
-  height: 34vw;
-  max-width: 440px;
-  max-height: 440px;
-  top: 42%;
-  left: 38%;
-  background: radial-gradient(circle, rgba(29, 122, 76, 0.14) 0%, rgba(29, 122, 76, 0) 70%);
-  animation: orbDriftA 30s ease-in-out infinite reverse;
+  width: 38vw;
+  height: 38vw;
+  max-width: 480px;
+  max-height: 480px;
+  top: 38%;
+  left: 34%;
+  background: radial-gradient(circle, rgba(192, 132, 252, 0.55) 0%, rgba(16, 185, 129, 0) 72%);
+  animation: orbDriftA 15s ease-in-out infinite reverse;
 }
 
 .ambient-drift-layer {
@@ -1915,71 +2029,114 @@ textarea {
   inset: 0;
 }
 
+/* Vivid Full-Color Floating Food Photo Medallions on Green & Purple Canvas */
+.bg-food-medallion {
+  position: absolute;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.32), 0 0 22px rgba(52, 211, 153, 0.35);
+  opacity: 0.76;
+  will-change: transform;
+  animation: medallionDrift 11s ease-in-out infinite;
+}
+
+.bg-food-medallion img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.med-1 {
+  width: 104px;
+  height: 104px;
+  top: 10%;
+  left: 3%;
+  animation-duration: 11s;
+  animation-delay: -2s;
+}
+
+.med-2 {
+  width: 88px;
+  height: 88px;
+  top: 70%;
+  left: 4%;
+  animation-duration: 13.5s;
+  animation-delay: -6s;
+}
+
+.med-3 {
+  width: 94px;
+  height: 94px;
+  top: 14%;
+  left: 52%;
+  animation-duration: 12.5s;
+  animation-delay: -4s;
+}
+
+.med-4 {
+  width: 96px;
+  height: 96px;
+  top: 74%;
+  left: 46%;
+  animation-duration: 11.5s;
+  animation-delay: -8s;
+}
+
+.med-5 {
+  width: 92px;
+  height: 92px;
+  top: 20%;
+  right: 4%;
+  animation-duration: 14s;
+  animation-delay: -5s;
+}
+
+.med-6 {
+  width: 84px;
+  height: 84px;
+  top: 64%;
+  right: 5%;
+  animation-duration: 11s;
+  animation-delay: -9s;
+}
+
+/* Vivid Floating Illustrated Indian Dishes */
 .ambient-motif {
   position: absolute;
-  color: var(--accent);
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: motifFloat 18s ease-in-out infinite;
+  opacity: 0.72;
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.3));
+  will-change: transform;
+  animation: motifFloat 8s ease-in-out infinite;
 }
 
 .motif-1 {
-  width: 68px;
-  height: 68px;
-  top: 18%;
-  left: 6%;
-  animation-duration: 21s;
-  animation-delay: 0s;
+  top: 42%;
+  left: 2%;
+  animation-duration: 7.5s;
+  animation-delay: -1.5s;
 }
 
 .motif-2 {
-  width: 54px;
-  height: 54px;
-  top: 72%;
-  left: 14%;
-  color: #b86b11;
-  animation-duration: 24s;
-  animation-delay: 3.5s;
+  top: 82%;
+  left: 26%;
+  animation-duration: 9s;
+  animation-delay: -4s;
 }
 
 .motif-3 {
-  width: 58px;
-  height: 58px;
-  top: 30%;
-  left: 48%;
-  color: #c94521;
-  animation-duration: 19s;
-  animation-delay: 6.5s;
+  top: 7%;
+  right: 22%;
+  animation-duration: 8.5s;
+  animation-delay: -3s;
 }
 
 .motif-4 {
-  width: 60px;
-  height: 60px;
-  top: 78%;
-  left: 55%;
-  color: #9e5225;
-  animation-duration: 23s;
-  animation-delay: 2s;
-}
-
-.motif-5 {
-  width: 62px;
-  height: 62px;
-  top: 22%;
-  right: 10%;
-  color: var(--veg-green);
-  animation-duration: 22s;
-  animation-delay: 5s;
-}
-
-.motif-6 {
-  width: 66px;
-  height: 66px;
-  top: 66%;
-  right: 8%;
-  color: #c46819;
-  animation-duration: 25s;
-  animation-delay: 9s;
+  top: 44%;
+  right: 2%;
+  animation-duration: 7.8s;
+  animation-delay: -6s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1998,11 +2155,15 @@ textarea {
   .msg-row,
   .cart-item-row,
   .order-card,
+  .ambient-wave-bg,
   .ambient-orb,
+  .bg-food-medallion,
   .ambient-motif {
     animation: none !important;
   }
 }
+
+
 
 
 

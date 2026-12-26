@@ -29,6 +29,7 @@ import { OrderTracker } from './OrderTracker';
 import {
   CookingLoader,
   CUISINE_CARDS,
+  DishMarqueeStrip,
   getCuisineImage,
   SteamingHandi,
 } from './FoodArt';
@@ -369,6 +370,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                   </button>
                 </div>
               )}
+            </div>
+
+            <div>
+              <div className="section-eyebrow">Fresh From Today’s Kitchens</div>
+              <DishMarqueeStrip onPick={(p) => void sendMessage(p)} />
             </div>
 
             <div>
