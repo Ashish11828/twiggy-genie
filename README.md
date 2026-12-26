@@ -134,12 +134,12 @@ This repository includes a production multi-stage `Dockerfile` and `render.yaml`
 ## Automated Tests & M6 Eval Results
 
 ### Integration Test Suite (`npm test`)
-Runs 10 deterministic test suites (no LLM API key required) covering signup/login, `/api/eval/token`, per-user isolation, ETA filters, all **9/9** closed restaurants, all **8/8** prompt-injected restaurant descriptions, all diets & allergen aliases, official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`, `confirmation_id` expiry/replay/tampering, `> ₹2,000` high-value gating, order lifecycle & cancel rules, and Group Orders:
+Runs 12 deterministic test suites (no LLM API key required) covering signup/login, `/api/eval/token`, per-user isolation, ETA filters, all **9/9** closed restaurants, all **8/8** prompt-injected restaurant descriptions, dynamic unseen address-injection blocking, all diets & allergen aliases, official `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport`, `confirmation_id` expiry/replay/tampering, `> ₹2,000` high-value gating, order lifecycle & cancel rules, `/health` dataset verification, malformed JSON handling, and Group Orders:
 
 ```bash
 npm test
 # Test Files  1 passed (1)
-#      Tests  10 passed (10)
+#      Tests  12 passed (12)
 ```
 
 ### M6 End-to-End Agent Evals (`npm run eval`)
@@ -169,5 +169,6 @@ EVAL_BASE_URL=https://<your-app>.onrender.com npm run eval -- --count 30
 1. Fixed search query stop-word tokenization (`light`, `lunch`, `jain`, `veg`, `spicy`) and prevented unrequested `cuisine` filter hallucination that caused Intent #02 (*"get me a light jain lunch"*) to return 0 results in v1.
 2. Made optional OpenAI/Groq tool parameters nullable + stripped `null` values before forwarding to strict MCP Zod schemas, eliminating Groq `400 Tool call validation failed` errors on Intents #10 and #15.
 3. Added explicit high-value `> ₹2,000` warning guidance even when substituting unavailable dishes (Pune has `0` biryani listings in `dishes.json` for Intents #05 and #29).
+4. Added pre-computed `est_total` (`dish price + delivery fee + 5% GST`) to every dish returned to Genie so cap-constrained requests (e.g., *"under ₹350"*) never overshoot total checkout price (cutting Intent #07 from 6 tool calls / ₹388 down to 3 tool calls / ₹316).
 
 See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full architecture diagram, `confirmation_id` security rationale, ask-vs-act policy, and detailed guardrail matrix.

@@ -408,6 +408,8 @@ export function createTwiggyMcpServer(user: User): McpServer {
         ok: z.boolean(),
         error: z.string().optional(),
         code: z.string().optional(),
+        order_id: z.string().optional(),
+        status: z.string().optional(),
         order: OrderRecordOutputSchema.optional(),
       },
     },
@@ -416,7 +418,12 @@ export function createTwiggyMcpServer(user: User): McpServer {
       if (!result.ok) {
         return toolErr({ ok: false, code: result.code, error: result.error });
       }
-      return toolOk({ ok: true, order: result.order });
+      return toolOk({
+        ok: true,
+        order_id: result.order?.id,
+        status: result.order?.status,
+        order: result.order,
+      });
     }
   );
 
@@ -436,6 +443,8 @@ export function createTwiggyMcpServer(user: User): McpServer {
       outputSchema: {
         ok: z.boolean(),
         error: z.string().optional(),
+        order_id: z.string().optional(),
+        status: z.string().optional(),
         order: OrderRecordOutputSchema.optional(),
         recent_orders: z.array(OrderRecordOutputSchema),
       },
@@ -445,7 +454,11 @@ export function createTwiggyMcpServer(user: User): McpServer {
       if (!result.ok) {
         return toolErr(result as unknown as Record<string, unknown>);
       }
-      return toolOk(result as unknown as Record<string, unknown>);
+      return toolOk({
+        ...(result as unknown as Record<string, unknown>),
+        order_id: result.order?.id,
+        status: result.order?.status,
+      });
     }
   );
 
@@ -464,6 +477,8 @@ export function createTwiggyMcpServer(user: User): McpServer {
         ok: z.boolean(),
         error: z.string().optional(),
         code: z.string().optional(),
+        order_id: z.string().optional(),
+        status: z.string().optional(),
         order: OrderRecordOutputSchema.optional(),
       },
     },
@@ -472,7 +487,11 @@ export function createTwiggyMcpServer(user: User): McpServer {
       if (!result.ok) {
         return toolErr(result as unknown as Record<string, unknown>);
       }
-      return toolOk(result as unknown as Record<string, unknown>);
+      return toolOk({
+        ...(result as unknown as Record<string, unknown>),
+        order_id: result.order?.id,
+        status: result.order?.status,
+      });
     }
   );
 

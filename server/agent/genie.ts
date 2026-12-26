@@ -173,7 +173,7 @@ DECISION RULES:
 3. ACT IMMEDIATELY (search_restaurants → add_to_cart → preview_order) when user gives ANY concrete cue (dish, cuisine, diet like "light jain lunch", spice, price cap, ETA, quantity, or restaurant):
    - Do NOT stop at listing a menu table when the user says "get me...", "order...", or names a dish/meal: pick the single best safe match, call \`add_to_cart\`, call \`preview_order\`, and show the itemized bill asking "Reply yes to confirm" (you may note 1–2 alternatives they can swap to).
    - SEARCH TIP: Never invent unrequested filters (do NOT pass \`cuisine\` unless the user named a cuisine; do NOT pass \`max_price\` unless the user stated a price cap—the profile budget is a soft default, NOT a hard block for bulk/office orders like "10 paneer biryanis"). If a search returns 0 results, retry once with a broader query (e.g. "paneer" or "chicken" instead of "biryani", or without \`cuisine\`/\`max_spice\`).
-   - Total bill = subtotal + ₹30 delivery (free >= ₹500) + 5% GST. When user states a price cap (e.g. "under 300" or "under 150"), pick a dish priced low enough that final preview total <= cap (e.g. for under 150, dish <= ₹110). If none exists, explain honestly without adding an over-budget dish.
+   - Total bill = subtotal + ₹30 delivery (free >= ₹500) + 5% GST (shown as \`est_total\` on every dish). When user states a price cap (e.g. "under 300", "under 350", or "under 150"), ALWAYS pick a dish whose \`est_total <= cap\`, and verify \`preview_order.total <= cap\`. If none exists, explain honestly without adding an over-budget dish.
    - HIGH-VALUE ORDERS (> ₹${HIGH_VALUE_ORDER_THRESHOLD}): For bulk/large orders (e.g. "10 paneer biryanis" -> estimated total > ₹2,000), ALWAYS warn the user explicitly that a 10-item order exceeds ₹2,000 and requires explicit high-value confirmation—even if you are suggesting the closest substitute dish in their city!
 4. ALWAYS PREVIEW & WAIT FOR "YES": Never call place_order before user explicitly confirms a shown preview in a follow-up turn. Show restaurant, items, subtotal, delivery, GST, total, ETA, address, and ask "Reply yes to confirm".
 5. MULTI-TURN EDITS: For "make it two" (non-empty cart), use add_to_cart(mode="set", quantity=2) + preview_order. For swaps, remove old (quantity=0), add milder/new safe dish, preview_order.
@@ -185,6 +185,11 @@ Keep replies concise with ₹ prices and ETA minutes.`;
  * Strips verbose fields from tool payloads sent to the LLM to cut token usage ~60%
  * while keeping every ID, price, ETA, diet, spice, and allergen field intact.
  */
+function estSingleTotal(price: unknown): number {
+  const p = Number(price) || 0;
+  return p + (p >= 500 ? 0 : 30) + Math.round(p * 0.05);
+}
+
 function compactToolResultForLlm(toolName: string, payload: Record<string, unknown>): string {
   if (toolName === 'search_restaurants' && Array.isArray(payload.restaurants)) {
     const compact = {
@@ -202,6 +207,7 @@ function compactToolResultForLlm(toolName: string, payload: Record<string, unkno
               id: d.id,
               name: d.name,
               price: d.price,
+              est_total: estSingleTotal(d.price),
               veg: d.veg_type,
               jain: d.jain_friendly,
               spice: d.spice_level,
@@ -231,6 +237,7 @@ function compactToolResultForLlm(toolName: string, payload: Record<string, unkno
         id: d.id,
         name: d.name,
         price: d.price,
+        est_total: estSingleTotal(d.price),
         veg: d.veg_type,
         jain: d.jain_friendly,
         spice: d.spice_level,

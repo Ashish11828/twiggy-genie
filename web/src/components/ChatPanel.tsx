@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   ChevronDown,
   ChevronRight,
   CloudSun,
@@ -23,6 +24,7 @@ import {
   type ToolTrace,
   type User,
 } from '../api/client';
+import { MarkdownText } from './MarkdownText';
 import { OrderTracker } from './OrderTracker';
 
 export interface ChatUiMessage {
@@ -47,8 +49,8 @@ const QUICK_PROMPTS = [
   'Order something spicy under ₹300 that arrives in 30 minutes',
   'Bhai kuch mast spicy veg bhej do 300 ke andar',
   'Get me a light lunch under ₹350',
-  'Make it two',
-  'Swap that for something less spicy',
+  'Order Lemon Rice from Chaat Hub 1 (tests peanut guardrail)',
+  'Order 10 Idli Sambar for the office (tests >₹2,000 guardrail)',
 ];
 
 export const ChatPanel: React.FC<ChatPanelProps> = ({
@@ -439,8 +441,48 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
               )}
 
               <div className="msg-bubble">
-                {msg.content || (streaming && msg.role === 'assistant' ? 'Thinking via Twiggy MCP…' : '')}
+                {msg.role === 'assistant' ? (
+                  msg.content ? (
+                    <MarkdownText content={msg.content} />
+                  ) : streaming ? (
+                    'Thinking via Twiggy MCP…'
+                  ) : (
+                    ''
+                  )
+                ) : (
+                  msg.content
+                )}
               </div>
+
+              {msg.role === 'assistant' &&
+                !streaming &&
+                msg.id === messages[messages.length - 1]?.id &&
+                !msg.orderId &&
+                msg.tools?.some((t) => t.name === 'preview_order' && !t.blocked) && (
+                  <div className="quick-confirm-bar">
+                    <button
+                      type="button"
+                      className="btn btn-veg btn-sm"
+                      onClick={() => void sendMessage('Yes, confirm and place the order')}
+                    >
+                      <Check size={13} /> Yes, Confirm &amp; Place Order
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => void sendMessage('Make it two')}
+                    >
+                      Make it two
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => void sendMessage('Swap that for something less spicy')}
+                    >
+                      Swap for less spicy
+                    </button>
+                  </div>
+                )}
 
               {msg.orderId && ordersById[msg.orderId] && (
                 <div style={{ marginTop: 10, width: '100%' }}>
