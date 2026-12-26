@@ -26,6 +26,14 @@ import {
 } from '../api/client';
 import { MarkdownText } from './MarkdownText';
 import { OrderTracker } from './OrderTracker';
+import {
+  CookingLoader,
+  CUISINE_CARDS,
+  KulhadChaiArt,
+  MasalaDosaArt,
+  PaneerTikkaArt,
+  SteamingHandi,
+} from './FoodArt';
 
 export interface ChatUiMessage {
   id: string;
@@ -300,23 +308,30 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         {messages.length === 0 ? (
           <div className="welcome-block">
             <div className="welcome-hero">
-              <h2>
-                {suggestions ? `${suggestions.greeting}, ${user.name.split(' ')[0]}!` : `Hi ${user.name.split(' ')[0]}!`}
-              </h2>
-              <p>
-                Tell Genie what you’re craving in English or Hinglish. Every suggestion respects your{' '}
-                <strong>{user.diet}</strong> diet
-                {user.allergens.length > 0 ? ` and excludes ${user.allergens.join(', ')}` : ''}—enforced in code, never guessed.
-              </p>
+              <div className="welcome-hero-top">
+                <div style={{ flex: 1 }}>
+                  <h2>
+                    {suggestions ? `${suggestions.greeting}, ${user.name.split(' ')[0]}!` : `Hi ${user.name.split(' ')[0]}!`}
+                  </h2>
+                  <p>
+                    Tell Genie what you’re craving in English or Hinglish. Every suggestion respects your{' '}
+                    <strong>{user.diet}</strong> diet
+                    {user.allergens.length > 0 ? ` and excludes ${user.allergens.join(', ')}` : ''}—enforced in code, never guessed.
+                  </p>
 
-              {suggestions && (
-                <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                  <CloudSun size={15} style={{ color: 'var(--accent)' }} />
-                  <span>
-                    <strong>{suggestions.city}</strong> · {suggestions.weather.condition} ({suggestions.weather.temp_c}°C) — {suggestions.weather.vibe}
-                  </span>
+                  {suggestions && (
+                    <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                      <CloudSun size={15} style={{ color: 'var(--accent)' }} />
+                      <span>
+                        <strong>{suggestions.city}</strong> · {suggestions.weather.condition} ({suggestions.weather.temp_c}°C) — {suggestions.weather.vibe}
+                      </span>
+                    </div>
+                  )}
                 </div>
-              )}
+                <div className="welcome-hero-art">
+                  <SteamingHandi size={82} />
+                </div>
+              </div>
 
               {suggestions?.usual && (
                 <div className="usual-banner">
@@ -343,6 +358,31 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                   </button>
                 </div>
               )}
+            </div>
+
+            <div>
+              <div className="section-eyebrow">Explore by Craving</div>
+              <div className="cuisine-showcase-grid">
+                {CUISINE_CARDS.map((c) => (
+                  <button
+                    key={c.name}
+                    type="button"
+                    className="cuisine-card"
+                    onClick={() => void sendMessage(c.prompt)}
+                  >
+                    <div className="cuisine-card-art">
+                      {c.motif === 'handi' && <SteamingHandi size={48} />}
+                      {c.motif === 'dosa' && <MasalaDosaArt size={46} />}
+                      {c.motif === 'tikka' && <PaneerTikkaArt size={46} />}
+                      {c.motif === 'chai' && <KulhadChaiArt size={44} />}
+                    </div>
+                    <div>
+                      <div className="cuisine-card-name">{c.name}</div>
+                      <div className="cuisine-card-tag">{c.tagline}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
 
             {suggestions && suggestions.picks.length > 0 && (
@@ -445,7 +485,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                   msg.content ? (
                     <MarkdownText content={msg.content} />
                   ) : streaming ? (
-                    'Thinking via Twiggy MCP…'
+                    <CookingLoader />
                   ) : (
                     ''
                   )

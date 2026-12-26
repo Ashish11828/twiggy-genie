@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Clock, MapPin, XCircle } from 'lucide-react';
 import { api, type OrderRecord } from '../api/client';
+import { OrderStageMotion } from './FoodArt';
 
 const STAGES: Array<{ key: OrderRecord['status']; label: string }> = [
   { key: 'PLACED', label: 'Placed' },
@@ -87,6 +88,7 @@ export const OrderTracker: React.FC<OrderTrackerProps> = ({ order, compact, onUp
               <span key={st.key}>{st.label}</span>
             ))}
           </div>
+          <OrderStageMotion status={order.status} />
         </div>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--nonveg-red)' }}>

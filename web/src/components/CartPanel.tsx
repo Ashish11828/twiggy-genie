@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Check, Clock, ShieldCheck, ShoppingBag, Trash2 } from 'lucide-react';
 import { api, type CartSummary, type OrderPreview, type OrderRecord } from '../api/client';
+import { DietMark, SteamingHandi } from './FoodArt';
 import { OrderTracker } from './OrderTracker';
 
 interface CartPanelProps {
@@ -111,13 +112,13 @@ export const CartPanel: React.FC<CartPanelProps> = ({
             )}
 
             {!cart || cart.empty ? (
-              <div style={{ textAlign: 'center', padding: '42px 16px', color: 'var(--ink-muted)' }}>
-                <ShoppingBag size={36} style={{ opacity: 0.35, marginBottom: 10 }} />
-                <div style={{ fontWeight: 600, color: 'var(--ink-secondary)', marginBottom: 4 }}>
-                  Your Twiggy cart is empty
+              <div className="empty-cart-stage">
+                <SteamingHandi size={78} />
+                <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink-primary)', marginTop: 6, marginBottom: 4 }}>
+                  Your Twiggy cart is ready
                 </div>
-                <div style={{ fontSize: 13 }}>
-                  Tell Genie what you feel like eating, or browse restaurants to add safe dishes.
+                <div style={{ fontSize: 13, color: 'var(--ink-muted)', maxWidth: 250, margin: '0 auto' }}>
+                  Ask Genie for a hot meal in English or Hinglish, or tap a craving card to start.
                 </div>
               </div>
             ) : (
@@ -153,8 +154,11 @@ export const CartPanel: React.FC<CartPanelProps> = ({
                   {cart.items.map((item) => (
                     <div key={item.dish_id} className="cart-item-row">
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 600, fontSize: 13.5 }}>{item.name}</div>
-                        <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 600, fontSize: 13.5 }}>
+                          <DietMark vegType={item.veg_type} jain={item.jain_friendly} />
+                          <span>{item.name}</span>
+                        </div>
+                        <div style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginTop: 2 }}>
                           ₹{item.unit_price} · Spice {item.spice_level}/5
                           {item.jain_friendly ? ' · Jain' : ''}
                           {item.added_by ? ` · Added by ${item.added_by}` : ''}

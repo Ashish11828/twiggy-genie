@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldAlert, User as UserIcon, X } from 'lucide-react';
 import { api, setStoredToken, type User } from '../api/client';
+import { AuthCulinaryShowcase } from './FoodArt';
 
 const CITIES = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'];
 const ALLERGENS = ['peanut', 'dairy', 'egg', 'gluten', 'shellfish', 'soy', 'tree_nut'];
@@ -69,18 +70,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, user, onSuccess, onC
     }
   };
 
-  return (
-    <div className="modal-backdrop">
-      <div className="modal-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="brand-mark" style={{ width: 32, height: 32, fontSize: 17 }}>
-              {mode === 'profile' ? <UserIcon size={16} /> : 'T'}
-            </div>
-            <div>
-              <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 20 }}>
-                {mode === 'profile' ? 'Dietary & Delivery Profile' : 'Welcome to Twiggy Genie'}
-              </h2>
+  const formCard = (
+    <div className={`modal-card ${mode === 'auth' ? 'auth-form-card' : ''}`}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="brand-mark" style={{ width: 34, height: 34, fontSize: 18 }}>
+            {mode === 'profile' ? <UserIcon size={16} /> : 'T'}
+          </div>
+          <div>
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 21 }}>
+              {mode === 'profile' ? 'Dietary & Delivery Profile' : 'Welcome to Twiggy Genie'}
+            </h2>
               <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
                 {mode === 'profile'
                   ? 'Guardrails enforce your diet and allergens in code on every order.'
@@ -254,7 +254,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, user, onSuccess, onC
             </div>
           )}
         </form>
-      </div>
     </div>
   );
+
+  if (mode === 'auth') {
+    return (
+      <div className="auth-split-shell">
+        <AuthCulinaryShowcase />
+        <div className="auth-form-pane">{formCard}</div>
+      </div>
+    );
+  }
+
+  return <div className="modal-backdrop">{formCard}</div>;
 };
