@@ -320,7 +320,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                     </h2>
                     <p>
                       Order in English or Hinglish — your <strong>{user.diet}</strong> diet
-                      {user.allergens.length > 0 ? ` & no-${user.allergens.join('/')} safety` : ''} are enforced in code.
+                      {user.allergens.length > 0 ? ` & no-${user.allergens.join('/')} preferences` : ''} are always protected.
                     </p>
                     {suggestions && (
                       <div className="welcome-weather-pill">
@@ -606,7 +606,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
               ? voiceNote
               : 'Genie previews every order and waits for your explicit "yes" before placing.'}
           </span>
-          <span>Powered by Twiggy MCP (/mcp)</span>
+          <span>Hot meals · Allergy &amp; diet protected</span>
         </div>
       </div>
     </section>

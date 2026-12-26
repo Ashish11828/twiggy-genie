@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CloudSun, LogOut, Store, Terminal, Users } from 'lucide-react';
+import { CloudSun, LogOut, Sparkles, Store, Users } from 'lucide-react';
 import {
   API_BASE,
   api,
@@ -13,6 +13,7 @@ import {
 import { AuthModal } from './components/AuthModal';
 import { CartPanel } from './components/CartPanel';
 import { ChatPanel } from './components/ChatPanel';
+import { CulinaryAmbientBackdrop } from './components/FoodArt';
 import {
   GroupOrderModal,
   McpSetupModal,
@@ -130,12 +131,13 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-shell">
+      <CulinaryAmbientBackdrop />
       <header className="topbar">
         <div className="brand-group">
           <div className="brand-mark">T</div>
           <div>
             <h1 className="brand-title">Twiggy Genie</h1>
-            <div className="brand-sub">AI Food Ordering · Remote MCP Commerce</div>
+            <div className="brand-sub">Fresh Indian Food · 6 Cities</div>
           </div>
         </div>
 
@@ -153,8 +155,8 @@ export const App: React.FC = () => {
             <button className="btn btn-sm" onClick={() => setShowGroup(true)}>
               <Users size={14} /> Group Order
             </button>
-            <button className="btn btn-sm" onClick={() => setShowMcp(true)}>
-              <Terminal size={14} /> MCP
+            <button className="btn btn-sm" onClick={() => setShowMcp(true)} title="Connect external AI assistants">
+              <Sparkles size={14} /> Connect AI
             </button>
             <button className="btn btn-sm" onClick={handleLogout} title="Sign out">
               <LogOut size={14} />

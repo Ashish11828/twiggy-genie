@@ -83,7 +83,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, user, onSuccess, onC
             </h2>
               <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
                 {mode === 'profile'
-                  ? 'Guardrails enforce your diet and allergens in code on every order.'
+                  ? 'Your diet and allergy preferences protect every meal you order.'
                   : 'Sign in or create a profile with your diet, allergens & city.'}
               </div>
             </div>
@@ -221,7 +221,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, user, onSuccess, onC
               </div>
 
               <div className="field">
-                <label>Allergens (Strict Zero-Tolerance in Code)</label>
+                <label>Allergens (Strictly Excluded)</label>
                 <div className="allergen-grid">
                   {ALLERGENS.map((a) => (
                     <button

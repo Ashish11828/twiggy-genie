@@ -319,8 +319,8 @@ export const AuthCulinaryShowcase: React.FC = () => (
         Cravings handled safely, from handi to doorstep.
       </h1>
       <p className="auth-hero-copy">
-        Speak or type in English or Hinglish. Twiggy Genie enforces your diet, allergens, budget, and
-        single-use checkout confirmation strictly in code.
+        Speak or type in English or Hinglish. Twiggy Genie remembers your diet, allergens, budget, and
+        always previews your full bill before placing an order.
       </p>
 
       {/* Animated Widescreen Indian Feast Hero Frame */}
@@ -341,7 +341,7 @@ export const AuthCulinaryShowcase: React.FC = () => (
           <SteamingHandi size={32} />
           <div>
             <strong>Live Kitchens Ready</strong>
-            <span>Avg ETA 22 min · Diet &amp; Allergen Guarded</span>
+            <span>Avg ETA 22 min · Diet &amp; Allergen Protected</span>
           </div>
         </div>
       </div>
@@ -362,11 +362,66 @@ export const AuthCulinaryShowcase: React.FC = () => (
       </div>
 
       <div className="auth-trust-row">
-        <span>Streamable HTTP MCP (`/mcp`)</span>
-        <span>Zero-Tolerance Allergens</span>
-        <span>Live SSE Order Tracker</span>
+        <span>120 Curated Kitchens</span>
+        <span>Allergy &amp; Diet Protected</span>
+        <span>Live Kitchen-to-Door Tracking</span>
       </div>
     </div>
   </div>
 );
+
+/**
+ * Full-viewport ambient culinary background animation:
+ * Warm drifting saffron/terracotta bokeh glows + gently floating Indian food & spice silhouettes.
+ */
+export const CulinaryAmbientBackdrop: React.FC = () => (
+  <div className="ambient-culinary-bg" aria-hidden="true">
+    <div className="ambient-orb ambient-orb-1" />
+    <div className="ambient-orb ambient-orb-2" />
+    <div className="ambient-orb ambient-orb-3" />
+
+    <div className="ambient-drift-layer">
+      {/* Floating Biryani Handi silhouette */}
+      <svg className="ambient-motif motif-1" viewBox="0 0 64 64" fill="none">
+        <path d="M24 20 C22 14 27 11 24 6 M32 18 C30 12 35 9 32 4 M40 20 C38 14 43 11 40 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M14 28 H50 L47 48 C45 54 39 57 32 57 C25 57 19 54 17 48 Z" stroke="currentColor" strokeWidth="2.4" />
+        <rect x="11" y="25" width="42" height="5" rx="2.5" stroke="currentColor" strokeWidth="2.2" />
+      </svg>
+
+      {/* Floating Star Anise spice */}
+      <svg className="ambient-motif motif-2" viewBox="0 0 64 64" fill="none">
+        <path d="M32 8 L36 24 L52 18 L40 30 L56 38 L39 39 L44 55 L32 44 L20 55 L25 39 L8 38 L24 30 L12 18 L28 24 Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        <circle cx="32" cy="33" r="4" stroke="currentColor" strokeWidth="2" />
+      </svg>
+
+      {/* Floating Red Chili */}
+      <svg className="ambient-motif motif-3" viewBox="0 0 64 64" fill="none">
+        <path d="M44 14 C48 18 46 34 34 45 C24 54 14 54 12 50 C14 44 24 41 31 33 C37 26 39 18 44 14 Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M44 14 C47 10 51 9 54 11" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+
+      {/* Floating Kulhad Chai Cup */}
+      <svg className="ambient-motif motif-4" viewBox="0 0 64 64" fill="none">
+        <path d="M26 20 C24 15 29 12 26 7 M38 19 C36 14 41 11 38 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M18 26 H46 L41 53 C40 56 36 58 32 58 C28 58 24 56 23 53 Z" stroke="currentColor" strokeWidth="2.4" />
+        <ellipse cx="32" cy="26" rx="14" ry="4" stroke="currentColor" strokeWidth="2.2" />
+      </svg>
+
+      {/* Floating Curry Leaf Sprig */}
+      <svg className="ambient-motif motif-5" viewBox="0 0 64 64" fill="none">
+        <path d="M16 52 Q30 34 48 12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M25 41 C18 39 17 31 24 30 C28 30 29 36 25 41 Z" stroke="currentColor" strokeWidth="2" />
+        <path d="M35 30 C28 28 27 20 34 19 C38 19 39 25 35 30 Z" stroke="currentColor" strokeWidth="2" />
+        <path d="M33 38 C40 39 44 33 40 28 C37 26 33 32 33 38 Z" stroke="currentColor" strokeWidth="2" />
+      </svg>
+
+      {/* Floating Dosa Cone */}
+      <svg className="ambient-motif motif-6" viewBox="0 0 64 64" fill="none">
+        <path d="M10 42 L50 18 C54 16 57 22 53 27 L21 48 C15 51 8 47 10 42 Z" stroke="currentColor" strokeWidth="2.4" />
+        <circle cx="46" cy="44" r="6" stroke="currentColor" strokeWidth="2.2" />
+      </svg>
+    </div>
+  </div>
+);
+
 
