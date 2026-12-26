@@ -458,7 +458,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
             )}
 
             <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-muted)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <div className="section-eyebrow">
                 Try Asking Genie (English &amp; Hinglish)
               </div>
               <div className="prompt-chips">
