@@ -19,7 +19,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, user, onSuccess, onC
   const [password, setPassword] = useState('twiggy123');
   const [name, setName] = useState(user?.name ?? '');
   const [diet, setDiet] = useState<User['diet']>(user?.diet ?? 'veg');
-  const [allergens, setAllergens] = useState<string[]>(user?.allergens ?? ['peanut']);
+  const [allergens, setAllergens] = useState<string[]>(user?.allergens ?? []);
   const [city, setCity] = useState(user?.city ?? 'Bengaluru');
   const [address, setAddress] = useState(user?.address ?? '');
   const [budget, setBudget] = useState(String(user?.budget ?? 500));
@@ -225,18 +225,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({ mode, user, onSuccess, onC
               </div>
 
               <div className="field">
-                <label>Allergens (Strictly Excluded)</label>
+                <label>Allergies to Avoid (optional — tap to select)</label>
                 <div className="allergen-grid">
-                  {ALLERGENS.map((a) => (
-                    <button
-                      key={a}
-                      type="button"
-                      className={`allergen-pill ${allergens.includes(a) ? 'selected' : ''}`}
-                      onClick={() => toggleAllergen(a)}
-                    >
-                      {allergens.includes(a) ? `✕ No ${a.replace('_', ' ')}` : a.replace('_', ' ')}
-                    </button>
-                  ))}
+                  {ALLERGENS.map((a) => {
+                    const label = a
+                      .replace('_', ' ')
+                      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+                    const selected = allergens.includes(a);
+                    return (
+                      <button
+                        key={a}
+                        type="button"
+                        aria-pressed={selected}
+                        className={`allergen-pill ${selected ? 'selected' : ''}`}
+                        onClick={() => toggleAllergen(a)}
+                      >
+                        {selected ? `✓ Avoid ${label}` : label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </>
