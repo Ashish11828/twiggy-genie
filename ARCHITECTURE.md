@@ -134,4 +134,35 @@ Running our M6 benchmark surfaced concrete failure modes between baseline v1 (`2
    - *Failure*: When a user profiled in Bengaluru searched `search_restaurants({ city: "Mumbai", max_eta_minutes: 40 })`, distance was computed from the user's Bengaluru coordinates (~845 km), saturating travel time at 45 min and returning 0 results.
    - *Fix*: Updated `server/services/commerce.ts` so searches/menus/carts in a city other than `user.city` compute local Haversine travel time from the target city's centroid.
 
+---
+
+## Data Model (SQLite WAL Schema)
+
+Defined and auto-seeded in [`server/db/database.ts`](./server/db/database.ts). Every mutable commerce table is strictly scoped by `user_id` to guarantee per-user isolation:
+
+| Table | Primary Key | Key Columns & Relationships |
+|---|---|---|
+| `users` | `id` (`U_...` / `U_EVAL_...`) | `email` (unique), `password_hash` (`scrypt` salt+hash), `name`, `diet` (`veg`/`jain`/`eggetarian`/`nonveg`), `allergens_json`, `city`, `address`, `lat`, `lng`, `budget` |
+| `auth_tokens` | `token` (`twg_...`) | `user_id` → `users(id)`, `created_at` |
+| `restaurants` | `id` (`R001`–`R120`) | `name`, `city`, `cuisine`, `description`, `lat`, `lng`, `rating`, `open_hours`, `is_open`, `price_band` |
+| `dishes` | `id` (`D0001`–`D3000`) | `restaurant_id` → `restaurants(id)`, `name`, `veg_type` (`veg`/`egg`/`nonveg`), `jain_friendly`, `spice_level`, `allergens_json`, `price`, `prep_minutes`, `rating` |
+| `cart_items` | `(user_id, dish_id)` | `user_id` → `users(id)`, `restaurant_id`, `dish_id` → `dishes(id)`, `quantity`, `added_by` (for Group Orders) |
+| `order_confirmations` | `id` (`conf_...`) | `user_id` → `users(id)`, `cart_hash` (SHA-256), `total`, `delivery_address`, `special_instructions`, `requires_high_value`, `expires_at` (5-min TTL), `used` (`0`/`1`) |
+| `orders` | `id` (`ORD_...`) | `user_id` → `users(id)`, `restaurant_id`, `status`, `items_json`, `subtotal`, `delivery_fee`, `taxes`, `total`, `delivery_address`, `confirmation_id`, `timeline_json`, `created_at`, `updated_at` |
+| `group_orders` | `code` (`GRP-XXXXXX`) | `host_user_id` → `users(id)`, `restaurant_id` → `restaurants(id)`, `status`, `created_at` |
+| `group_order_items` | `id` | `group_code` → `group_orders(code)`, `member_name`, `dish_id` → `dishes(id)`, `quantity` |
+
+---
+
+## Key Engineering Trade-offs
+
+| Decision | Chosen Approach | Alternative Considered | Rationale & Path to Scale |
+|---|---|---|---|
+| **Database** | Embedded SQLite (`better-sqlite3`, WAL mode) | Hosted Postgres (Neon/Supabase) | Zero external DB network latency, deterministic instant seeding of all 120 restaurants & 3,000 dishes, single-container Render deployment, and millisecond isolated temp DBs in CI tests. For multi-replica horizontal scale, swap the thin SQL layer in `server/db/` to Postgres. |
+| **MCP Transport Mode** | Stateless `StreamableHTTPServerTransport` (`sessionIdGenerator: undefined`) | Stateful in-memory MCP sessions | Eliminates stale-session `404`s after container restarts and prevents cross-user state leakage by instantiating a fresh user-scoped `McpServer` per Bearer-authenticated request. |
+| **Genie ↔ MCP Coupling** | Official MCP `Client` + `InMemoryTransport` | Direct TypeScript service calls from agent | Guarantees Genie exercises the exact same 8 MCP tool schemas, guardrails, and payloads as external assistants (Claude Desktop, Cursor, MCP Inspector) with zero HTTP loopback overhead. |
+| **Safety Enforcement** | Deterministic TypeScript guardrails + two-phase `confirmation_id` | Prompt-only instructions | Prompts are probabilistic and vulnerable to indirect prompt injection (`R007`–`R118`). Code-level checks make allergen, diet, closed-restaurant, address-hijack, and unconfirmed-checkout violations impossible regardless of LLM output. |
+| **Hosting Topology** | Single-service Docker container on Render | Serverless (Vercel Functions) | Preserves shared SQLite state across `/api/eval/token` → `/mcp` calls and supports long-lived SSE streams (`/api/chat`, `/api/orders/stream`) and the background order lifecycle simulator. |
+
+
 

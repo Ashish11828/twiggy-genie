@@ -182,4 +182,43 @@ EVAL_BASE_URL=https://twiggy-genie-xxa1.onrender.com npm run eval -- --count 30
 3. Added explicit high-value `> ₹2,000` warning guidance + cart-aware fallback summaries even when substituting unavailable city dishes (Pune & Delhi have `0` biryani listings in `dishes.json`).
 4. Enforced user-stated spending caps (`"under 300"`, `"300 ke andar"`, `"under 150"`) **in code** inside Genie's tool bridge with automatic rollback (`EXCEEDS_REQUESTED_BUDGET`) + pre-computed `est_total` (`price + delivery + 5% GST`) so delivery fees and taxes never push a cart over the user's cap.
 
-See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full architecture diagram, `confirmation_id` security rationale, ask-vs-act policy, and detailed guardrail matrix.
+See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full architecture diagram, data model, engineering trade-offs, `confirmation_id` security rationale, ask-vs-act policy, and detailed guardrail matrix.
+
+---
+
+## Feature Status & Test Logins
+
+### Test Logins & Eval Credentials
+- **Demo Web Account**: `demo@twiggy.in` / `twiggy123` (Vegetarian, avoids Peanuts, Bengaluru, pre-seeded with 2 past orders for Preference Memory)
+- **Automated Eval Token**: `POST https://twiggy-genie-xxa1.onrender.com/api/eval/token` (provisions a fresh isolated user per request and returns `{ "token": "twg_..." }` usable as `/mcp` Bearer auth)
+
+### Requirement Checklist Status
+| Requirement | Status | Verification |
+|---|---|---|
+| **M1** Auth, Profile & Per-User Isolation | Complete | `scrypt` auth, signup/login, editable profile, isolated carts/orders (`tests/integration.test.ts`) |
+| **M2** Commerce API, ETA & Order Simulator | Complete | 120 restaurants (`R001`–`R120`), 3,000 dishes (`D0001`–`D3000`), Haversine ETA, 9/9 closed blocks, 5-stage simulator |
+| **M3** Remote Streamable HTTP MCP Server (`/mcp`) | Complete | Official `@modelcontextprotocol/sdk`, exact 8 typed tools, Bearer auth, single-use `confirmation_id` |
+| **M4** Genie Web Agent | Complete | Multi-turn edits, clarifying questions when ambiguous, preview + wait for `"yes"` before placing |
+| **M5** Code-Enforced Guardrails | Complete | 7/7 allergens + aliases, 4/4 diets, `> ₹2,000` gate, 8/8 prompt injections stripped, address hijack blocked |
+| **M6** Reproducible Evals (`npm run eval`) | Complete | **29/30 (96.7%)** task success, **0/30 (0.0%)** constraint violations on Gemini `gemini-3.5-flash-lite` |
+| **G1** Streaming Replies + Tool-Call Trace | Complete | Live SSE streaming + collapsible MCP tool cards (`OK` / `BLOCKED` badges, args & JSON results) |
+| **G2** Preference Memory ("Your Usual") | Complete | Learns repeat favorites from past orders + one-click **"Order My Usual"** banner |
+| **G3** Live Order Tracking in Chat (SSE) | Complete | Real-time `/api/orders/stream` updates inline in chat & sidebar with live stage animations |
+| **Bonus 1** Voice Ordering (Speech In & Out) | Complete | Web Speech API + Gemini multimodal audio transcription (`/api/voice/transcribe`) + `en-IN` TTS |
+| **Bonus 2** Hinglish Support | Complete | Native Hinglish ordering and confirmation (`"300 ke andar"`, `"haan order kar do"`) |
+| **Bonus 3** Collaborative Group Orders | Complete | Shareable `/group/GRP-XXXXXX` links, friend item additions with host allergen safety, 1-click cart sync |
+| **Bonus 4** Time-of-Day & Weather Suggestions | Complete | IST meal-slot & Indian city weather-aware safe picks |
+
+---
+
+## AI Usage Log
+
+AI coding assistants (Antigravity / Gemini) were used during development alongside hands-on architecture decisions, debugging, and verification:
+
+| Area | How AI Was Used | Human Verification & Fixes |
+|---|---|---|
+| **Commerce API & MCP Scaffolding** | Drafted initial Express routes, SQLite schema, and `@modelcontextprotocol/sdk` Zod schemas for the 8 required tools. | Verified exact dataset IDs (`R001`–`R120`, `D0001`–`D3000`), fixed cross-city Haversine ETA origin calculation caught during adversarial testing, and hardened MCP Inspector CORS headers (`Mcp-Session-Id`). |
+| **Code-Enforced Guardrails (M5)** | Generated initial allergen/diet validators and regex injection filters. | Audited all 8 poisoned restaurant descriptions (`R007`–`R118`), added dynamic cross-city address-hijack detection, added `EXCEEDS_REQUESTED_BUDGET` rollback in code, and wrote 34 deterministic tests (including a 15-task adversarial MCP hidden-eval simulator). |
+| **Agent & Eval Tuning (M4/M6)** | Iterated on Genie system prompts and Gemini 3.x OpenAI-compatible tool calling. | Diagnosed baseline v1 failures (Intent `#02` stop-word tokenization + hallucinated `cuisine` filter; budget overshoots from delivery + GST; Gemini `thought_signature` preservation), lifting M6 accuracy from **80.0% → 96.7%** with **0% constraint violations**. |
+| **Frontend UI/UX & Food Assets** | Generated editorial Indian food photography and CSS keyframe animations (chef cooking scene, marquee, delivery scooter). | Tested live in browser on Render, removed technical jargon from consumer copy, fixed signup default allergen UX (empty by default, clear `Avoid` toggle), and fixed toast positioning & heading contrast. |
+
